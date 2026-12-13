@@ -1,0 +1,14 @@
+brain,seed,width,height,difficulty,solved,checked,moves,cost,dead_ends,backtracks,time_ms,memory_kb
+A*,42,31,31,Medium,True,127,31,43,13,0,0.923,20.0
+A*,42,31,31,Medium,True,127,31,43,13,0,0.903,20.0
+BFS,42,31,31,Medium,True,297,31,43,29,0,1.351,13.9
+UCS,42,31,31,Medium,True,306,31,43,33,0,1.985,31.4
+DFS,42,31,31,Medium,True,240,201,293,13,38,2.022,14.9
+A*,42,31,31,Medium,True,127,31,43,13,0,0.872,20.0
+BFS,42,31,31,Medium,True,297,31,43,29,0,1.253,13.9
+UCS,42,31,31,Medium,True,306,31,43,33,0,1.926,31.4
+DFS,42,31,31,Medium,True,240,201,293,13,38,1.919,14.9
+A*,42,31,31,Medium,True,127,31,43,13,0,0.913,20.0
+BFS,42,31,31,Medium,True,297,31,43,29,0,1.261,13.9
+UCS,42,31,31,Medium,True,306,31,43,33,0,1.941,31.4
+DFS,42,31,31,Medium,True,240,201,293,13,38,1.926,14.9
