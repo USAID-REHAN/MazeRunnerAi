@@ -10,19 +10,19 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 os.environ["SDL_VIDEODRIVER"] = "dummy"        # test the window without opening one
 
-import experiments
 import main
-import night
-from chase import Chase, alpha_beta, alpha_beta_chase, minimax, minimax_chase
-from doors import mdp, nest_reward, outcomes, value_iteration
-from maze import DIFFICULTY, DIRECTIONS, Maze, check_rules, csp, distances, finish, generate, move
-from night import (certainty_factors, combine, hidden_markov_model, hmm_update, markov_chain,
-                   transition_matrix, walls_around)
-from recorder import BRAINS, measure
-from search import RUNNERS, astar, bfs, dfs, path_cost, race, ucs
+from maze_runner import experiments
+from maze_runner.algorithms import uncertainty as night
+from maze_runner.algorithms.adversarial import Chase, alpha_beta, alpha_beta_chase, minimax, minimax_chase
+from maze_runner.algorithms.maze import DIFFICULTY, DIRECTIONS, Maze, check_rules, csp, distances, finish, generate, move
+from maze_runner.algorithms.planning import mdp, nest_reward, outcomes, value_iteration
+from maze_runner.algorithms.search import RUNNERS, astar, bfs, dfs, path_cost, race, ucs
+from maze_runner.algorithms.uncertainty import (certainty_factors, combine, hidden_markov_model, hmm_update,
+                                                markov_chain, transition_matrix, walls_around)
+from maze_runner.recorder import BRAINS, measure
 
 MAZES = [generate(21, 21, level, seed) for level in DIFFICULTY for seed in range(10)]
 
@@ -337,7 +337,7 @@ def test_a_click_on_a_button_from_the_old_tab_does_nothing():
 # ----------------------------------------------------------- Command line
 
 @pytest.mark.parametrize("command, advice", [(("main.py", "abc"), "whole number"),
-                                             (("experiments.py", "2"), "at least 20")])
+                                             (("src/maze_runner/experiments.py", "2"), "at least 20")])
 def test_a_wrong_number_gets_advice_not_a_crash(command, advice):
     run = subprocess.run([sys.executable, *command], cwd=ROOT, capture_output=True, text=True)
     assert advice in run.stderr and "Traceback" not in run.stderr

@@ -5,7 +5,7 @@ Techniques in this file: MINIMAX and ALPHA BETA PRUNING.
 Thomas is MAX: he wants a high score. The Griever is MIN: it wants a low score.
 They take turns, one tile each, and both look DEPTH moves ahead.
 """
-from maze import Step, distances
+from .maze import Step, distances
 
 WIN = 1000
 DEPTH = 6              # moves looked ahead, Thomas and Griever together

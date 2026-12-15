@@ -10,7 +10,7 @@ which tile comes out of the frontier first:
 import heapq
 from collections import deque
 
-from maze import Step
+from .maze import Step
 
 
 def trace_back(came_from, tile):

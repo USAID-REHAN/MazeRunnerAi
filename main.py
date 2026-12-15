@@ -10,6 +10,7 @@ import os
 import random
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 
@@ -17,11 +18,14 @@ os.environ.setdefault("SDL_WINDOWS_DPI_AWARENESS", "permonitorv2")     # sharp t
 
 import pygame
 
-from art import (AMBER, BRAIN_COLOUR, CREAM, INK, MINT, RED, Model, Pane, draw_griever, draw_thomas, from_numbers,
-                 pictures, rounded, sprite)
-from maze import FLOOR, IVY, RUBBLE, Maze, check_rules, generate, odd_size
-from recorder import BRAINS, make_row, measure, save
-from search import RUNNERS, path_cost, race
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from maze_runner.algorithms.maze import FLOOR, IVY, RUBBLE, Maze, check_rules, generate, odd_size
+from maze_runner.algorithms.search import RUNNERS, path_cost, race
+from maze_runner.recorder import BRAINS, make_row, measure, save
+from maze_runner.ui.art import (AMBER, BRAIN_COLOUR, CREAM, INK, MINT, RED, Model, Pane, draw_griever, draw_thomas,
+                                from_numbers, pictures, rounded, sprite)
 
 WIDTH, HEIGHT = 1280, 760                      # the layout is designed at this size, then scaled to fit
 SLATE, RAISED, LIT = (30, 42, 43), (47, 62, 62), (66, 84, 82)

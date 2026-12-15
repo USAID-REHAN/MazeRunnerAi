@@ -4,3 +4,11 @@ __pycache__/
 results/quick/
 ~$*
 .old_versions/
+
+build/
+dist/
+*.egg-info/
+
+# Local presentation and proposal files
+Maze_Runner_AI_Proposal.pdf
+Maze_Runner_AI.pptx

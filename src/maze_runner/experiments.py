@@ -1,25 +1,29 @@
-"""Fair experiments: every brain gets the same seeded mazes.
+﻿"""Fair experiments: every brain gets the same seeded mazes.
 
-Run:  python experiments.py          (100 mazes, about two minutes)
-      python experiments.py 20       (a quick look, saved apart in results/quick/)
+Run:  python -m maze_runner.experiments          (100 mazes, about two minutes)
+      python -m maze_runner.experiments 20       (a quick look, saved apart in results/quick/)
 Tables and charts are saved in results/.
 """
 import random
 import sys
+from pathlib import Path
 from statistics import mean, median
 
 import matplotlib
 matplotlib.use("Agg")                          # draw to files, no window needed
 import matplotlib.pyplot as plt
 
-import recorder
-from chase import Chase, alpha_beta, alpha_beta_chase, minimax, play
-from doors import follow, mdp
-from maze import DIFFICULTY, DIRECTIONS, Step, distances, finish, generate, move
-from night import MAX_TURNS as LAST_TURN
-from night import certainty_factors, hidden_markov_model, markov_chain
-from recorder import BRAINS, measure, save
-from search import astar, path_cost, ucs
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
+
+from maze_runner import recorder
+from maze_runner.algorithms.adversarial import Chase, alpha_beta, alpha_beta_chase, minimax, play
+from maze_runner.algorithms.maze import DIFFICULTY, DIRECTIONS, Step, distances, finish, generate, move
+from maze_runner.algorithms.planning import follow, mdp
+from maze_runner.algorithms.search import astar, path_cost, ucs
+from maze_runner.algorithms.uncertainty import MAX_TURNS as LAST_TURN
+from maze_runner.algorithms.uncertainty import certainty_factors, hidden_markov_model, markov_chain
+from maze_runner.recorder import BRAINS, measure, save
 
 BLUE, RED, GOLD, INK, GREY = "#2a7fb8", "#d63f34", "#e0a030", "#22272b", "#8b949b"
 plt.rcParams.update({"font.size": 9.5, "axes.spines.top": False, "axes.spines.right": False,
@@ -282,3 +286,4 @@ if __name__ == "__main__":
     show("HMM: 21 x 21, Medium", localisation_experiment(count))
     show("TRIALS: 21 x 21", trials_experiment(count))
     print(f"\nTables and charts are in {recorder.RESULTS}")
+

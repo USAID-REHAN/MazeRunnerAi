@@ -1,121 +1,116 @@
 # Maze Runner AI
 
-Can Thomas think his way out of the Maze? A Python simulator where twelve AI
-techniques run through freshly built mazes, animated step by step and scored fairly.
+A function-based Python simulator that compares twelve AI techniques in one generated maze. The Pygame interface animates each decision and supports pausing, stepping, and racing the four search algorithms.
 
-AI Lab CS-344L, BSCS V, Section A, Fall 2026, Air University Islamabad.
+**Course:** AI Lab CS-344L · BSCS V, Section A · Fall 2026  
+**Institution:** Air University, Islamabad
 
-## Run it
+## Setup
 
-You need Python 3.10, 3.11, 3.12 or 3.13. Pygame cannot be installed the easy way on 3.14 yet.
-
-```
-python -m pip install -r requirements.txt
+```powershell
+python -m pip install -e ".[test,docs]"
 python main.py
 ```
 
-`python main.py 42` opens maze number 42, which is the same every time.
+Python 3.10–3.13 is supported. Run a repeatable maze with `python main.py 42`.
 
-| Key | Action |
-|---|---|
-| 1 to 6 | Switch tab |
-| G | Build a new maze |
-| Space | Start or pause |
-| S | One step at a time (useful in the viva) |
-| R | Reset the same maze |
-| Esc | Quit |
+## Project structure
+
+```text
+MazeRunnerAi/
+├── main.py                      # Application entry point
+├── src/maze_runner/
+│   ├── __init__.py              # Python package
+│   ├── algorithms/
+│   │   ├── __init__.py          # Algorithm package
+│   │   ├── maze.py               # Maze model, backtracking, CSP
+│   │   ├── search.py             # BFS, DFS, UCS, A*, race
+│   │   ├── uncertainty.py        # Certainty factors, Markov chain, HMM
+│   │   ├── planning.py           # MDP and value iteration
+│   │   └── adversarial.py        # Minimax and alpha-beta
+│   ├── ui/art.py                 # Maze rendering and animation
+│   ├── recorder.py               # Measurements and CSV output
+│   └── experiments.py            # Reproducible experiment runs
+├── tests/                        # Automated project checks
+├── report/                       # Final report and IEEE source assets
+└── results/                      # Experiment data and charts
+```
+
+Algorithm implementations are function and generator based. `__init__.py` files mark importable Python packages; the application entry point stays in the root `main.py`.
 
 ## The twelve techniques
 
-| Tab | Techniques | File |
+| Area | Techniques | Module |
 |---|---|---|
-| RUN | BFS, DFS, UCS, A* | `search.py` |
-| BUILD | Backtracking, CSP | `maze.py` |
-| NIGHT | Certainty Factors, Markov Chain, Hidden Markov Model | `night.py` |
-| DOORS | Markov Decision Process | `doors.py` |
-| CHASE | Minimax, Alpha Beta Pruning | `chase.py` |
-| RACE | BFS, DFS, UCS and A* side by side | `search.py` |
+| Maze generation | Backtracking, constraint satisfaction (CSP) | `algorithms/maze.py` |
+| Search | BFS, DFS, uniform cost search (UCS), A* | `algorithms/search.py` |
+| Uncertainty | Certainty factors, Markov chain, hidden Markov model (HMM) | `algorithms/uncertainty.py` |
+| Risk planning | Markov decision process (MDP), value iteration | `algorithms/planning.py` |
+| Adversarial search | Minimax, alpha-beta pruning | `algorithms/adversarial.py` |
 
-Every technique is written from scratch. Libraries are only used for drawing
-(Pygame), matrix maths (NumPy), charts (Matplotlib) and testing (pytest).
+## Run experiments
 
-## How the code works
-
-Read the files in this order: `maze.py`, `search.py`, `night.py`, `doors.py`,
-`chase.py`, `recorder.py`, `main.py`. `art.py` only holds the drawing of the maze, so
-you can leave it for last.
-
-Two ideas explain most of it:
-
-1. **The grid stores the cost.** `0` is a wall, `1` floor, `3` ivy, `5` rubble.
-2. **Every brain is a generator.** It `yield`s a `Step` each time it does
-   something and `return`s its result at the end. The window draws each `Step`,
-   the race lets four brains check one new tile each per tick, and the experiments run the same
-   function with no drawing.
-
-## Experiments and tests
-
+```powershell
+python -m maze_runner.experiments
+python -m maze_runner.experiments 20
 ```
-python experiments.py
+
+The default run evaluates 100 seeded mazes. A 20-maze run writes to `results/quick/` and leaves the full results intact. Window runs are recorded in `results/runs.csv`.
+
+## Run checks
+
+```powershell
 python -m pytest
 ```
 
-The experiments take about two minutes and save tables and charts in `results/`.
-For a quick look, `python experiments.py 20` uses 20 mazes and saves in
-`results/quick/`, so the full results stay as they are.
-Runs you finish in the window are added to `results/runs.csv`.
+## Experiment results
 
-`docs/make_proposal.py` rebuilds the proposal PDF, with every figure drawn by the
-app. It needs `pip install reportlab` and the fonts that come with Windows.
+Search averages over 100 shared, seeded 31 × 31 Medium mazes:
 
-## The report
+| Algorithm | Tiles checked | Moves | Route cost | Solved |
+|---|---:|---:|---:|---:|
+| BFS | 381.6 | 34.3 | 51.6 | 100% |
+| DFS | 267.2 | 142.6 | 211.5 | 100% |
+| UCS | 361.9 | 36.0 | 47.5 | 100% |
+| A* | 170.2 | 36.0 | 47.5 | 100% |
 
-`report/main.tex` is the IEEE report and `report/main.pdf` is the compiled copy.
-Fill in the four names and the AI-use sentence at the top of `main.tex`, then
-compile it. The easy way is to zip the `report` folder and upload it to Overleaf.
-After running the experiments again, `python docs/make_report_figures.py` refreshes
-the report's pictures. The numbers in its text and tables are typed by hand.
+A* matched UCS's route cost while checking 53% fewer tiles on Medium mazes. Alpha-beta chose the same move as minimax in all 500 tested positions and checked 84% fewer positions at depth 10.
 
-Averages over 100 random 31 × 31 mazes, same mazes for every brain:
+Escapes out of 100 mazes per setting (21 × 21):
 
-| Brain | Tiles checked | Moves | Cost | Solved |
-|---|---|---|---|---|
-| BFS | 382 | 34.3 | 51.6 | 100% |
-| DFS | 267 | 142.6 | 211.5 | 100% |
-| UCS | 362 | 36.0 | 47.5 | 100% |
-| A* | 170 | 36.0 | 47.5 | 100% |
-
-- A* finds the same cheapest cost as UCS with less than half the searching.
-- Looking 10 moves ahead, Alpha Beta checks 84% fewer positions than Minimax and
-  chose the same move in 100 of 100 tests.
-
-Escapes out of 100 mazes of 21 × 21. "Simple" is a common-sense rule, such as walking
-around the nests. "Neither" takes no precaution at all:
-
-| Technique | Medium | Simple | Neither | Hard | Simple | Neither |
-|---|---|---|---|---|---|---|
-| Markov Chain | 97 | 98 | 89 | 95 | 94 | 82 |
+| Technique | Medium | Simple rule | Neither | Hard | Simple rule | Neither |
+|---|---:|---:|---:|---:|---:|---:|
+| Markov chain | 97 | 98 | 89 | 95 | 94 | 82 |
 | HMM | 100 | 14 | 21 | 100 | 11 | 16 |
 | MDP | 100 | 100 | 85 | 99 | 95 | 64 |
-| Alpha Beta | 84 | 83 | 72 | 83 | 81 | 65 |
+| Alpha-beta | 84 | 83 | 72 | 83 | 81 | 65 |
 
-The HMM is essential. The other three clearly beat taking no precaution, but a good
-simple rule comes close to them.
+The HMM's memory of past observations was essential in this trial. For the other techniques, a sensible simple rule came close to the full method.
 
-## Good to know
+## Modeling notes
 
-- Walls and corridors alternate, so maze sides must be odd: 10 becomes 11 and 50
-  becomes 51.
-- In the CHASE, Thomas and the Griever are equally fast, so some chases end in a
-  stand-off. Over 100 mazes Thomas escaped 84 times, was caught twice, and 14
-  ended in a stand-off.
-- In the HMM trial Thomas knows the layout of the maze but not where he is. The
-  window shows his true position to us, never to the brain.
-- The MDP uses the −100 nest reward from the proposal up to size 21. In larger
-  mazes the walk alone can cost more than 100, so the penalty grows with size.
+- Maze sides are odd so walls and corridors can alternate. Requested sizes 10–50 are rounded up to 11–51.
+- A maze's seed, size, and difficulty reproduce the same layout.
+- The HMM sees the maze layout and noisy wall touches, but not Thomas's true location.
+- The MDP models slips: 80% in the intended direction and 10% to either side. Its nest penalty scales up in larger mazes.
+- In the chase, Thomas and the Griever move at the same speed, so some games end in a stand-off.
+- The simulator records maze settings and scores, not personal data.
 
-## Credit
+## Project documents
 
-The theme is a fan tribute to *The Maze Runner* by James Dashner and its films.
-An AI assistant (Claude) was used to write the code, run the experiments and draft
-the documents in this project.
+The final Word report is `report/Maze_Runner_AI_IEEE_Report.docx`. The IEEE source and assets are `report/main.tex`, `report/main.pdf`, and `report/figures/`.
+
+The proposal PDF (`Maze_Runner_AI_Proposal.pdf`) and presentation (`Maze_Runner_AI.pptx`) are local files and are excluded from Git.
+
+The project theme is a fan tribute to *The Maze Runner* by James Dashner and its film adaptations and is not affiliated with the rights holders. Claude was used to help write the program code, run experiments, and draft project documents.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| 1–6 | Switch tabs |
+| G | Generate a maze |
+| Space | Start or pause |
+| S | Step once |
+| R | Reset the current maze |
+| Esc | Quit |

@@ -8,7 +8,7 @@ Reward: +100 exit, -100 Griever nest, otherwise minus the cost of the tile.
 """
 import random
 
-from maze import DIRECTIONS, Step, distances, move
+from .maze import DIRECTIONS, Step, distances, move
 
 EXIT_REWARD, NEST_REWARD = 100, -100
 UNKNOWN = -10_000      # every tile starts out looking hopeless

@@ -9,8 +9,8 @@ import random
 
 import numpy as np
 
-from maze import DIRECTIONS, Step, distances, finish, move
-from search import astar
+from .maze import DIRECTIONS, Step, distances, finish, move
+from .search import astar
 
 # ---------------------------------------------------------- CERTAINTY FACTORS
 

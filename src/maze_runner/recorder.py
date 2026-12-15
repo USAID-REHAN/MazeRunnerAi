@@ -7,13 +7,14 @@ import time
 import tracemalloc
 from pathlib import Path
 
-from chase import alpha_beta_chase, minimax_chase
-from doors import mdp
-from maze import backtracking, csp
-from night import certainty_factors, hidden_markov_model, markov_chain
-from search import astar, bfs, dfs, path_cost, ucs
+from .algorithms.adversarial import alpha_beta_chase, minimax_chase
+from .algorithms.maze import backtracking, csp
+from .algorithms.planning import mdp
+from .algorithms.search import astar, bfs, dfs, path_cost, ucs
+from .algorithms.uncertainty import certainty_factors, hidden_markov_model, markov_chain
 
-RESULTS = Path(__file__).parent / "results"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+RESULTS = PROJECT_ROOT / "results"
 
 # tab -> brain name -> function. Every function takes a maze and yields Steps.
 BRAINS = {

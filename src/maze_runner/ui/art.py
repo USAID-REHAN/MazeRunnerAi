@@ -10,7 +10,7 @@ import random
 import numpy as np
 import pygame
 
-from maze import IVY, RUBBLE, distances
+from ..algorithms.maze import IVY, RUBBLE, distances
 
 CREAM, INK = (240, 234, 216), (20, 28, 30)
 AMBER, MINT, RED = (255, 186, 92), (126, 236, 164), (242, 84, 62)

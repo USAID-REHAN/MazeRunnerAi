@@ -51,17 +51,15 @@ That single choice gives us most of the app for free:
 
 | File | What it holds | Keeper |
 |---|---|---|
-| `maze.py` | Maze grid, backtracking builder, terrain, CSP, rule checks | Walls |
-| `search.py` | BFS, DFS, UCS, A*, race | Runners |
-| `recorder.py` | Measures time and memory, writes CSV | Runners |
-| `experiments.py` | 100-maze experiments and charts | Runners |
-| `night.py` | Certainty Factors, Markov Chain, HMM | Night |
-| `doors.py` | MDP with value iteration | Night |
-| `chase.py` | Minimax, Alpha Beta | Chase |
-| `art.py` | Paints the stone maze, its light and the characters | Chase |
+| `src/maze_runner/algorithms/maze.py` | Maze grid, backtracking builder, terrain, CSP, rule checks | Walls |
+| `src/maze_runner/algorithms/search.py` | BFS, DFS, UCS, A*, race | Runners |
+| `src/maze_runner/recorder.py` | Measures time and memory, writes CSV | Runners |
+| `src/maze_runner/experiments.py` | 100-maze experiments and charts | Runners |
+| `src/maze_runner/algorithms/uncertainty.py` | Certainty Factors, Markov Chain, HMM | Night |
+| `src/maze_runner/algorithms/planning.py` | MDP with value iteration | Night |
+| `src/maze_runner/algorithms/adversarial.py` | Minimax, Alpha Beta | Chase |
+| `src/maze_runner/ui/art.py` | Paints the stone maze, its light and the characters | Chase |
 | `main.py` | Pygame window: tabs, buttons, stats | Chase |
-| `docs/make_proposal.py` | Rebuilds the proposal PDF from the app's own pictures | Runners |
-| `docs/make_report_figures.py` | Refreshes the pictures used by the IEEE report | Runners |
 | `report/main.tex` | The IEEE report | Everyone |
 | `tests/test_project.py` | Automatic checks for all twelve techniques | Everyone |
 
@@ -71,7 +69,7 @@ ordinary data structures from standard Python.
 
 ## 4. Rules for each part
 
-### 4.1 Maze (`maze.py`)
+### 4.1 Maze (`src/maze_runner/algorithms/maze.py`)
 
 - Sizes run from 10 × 10 to 50 × 50. Walls and corridors alternate, so the grid
   needs odd sides. An even size is rounded up (10 becomes 11, 50 becomes 51).
@@ -88,7 +86,7 @@ ordinary data structures from standard Python.
 - `check_rules(maze)` then checks the four rules from the deck on the finished maze.
 - The same seed always gives the same maze.
 
-### 4.2 Search (`search.py`)
+### 4.2 Search (`src/maze_runner/algorithms/search.py`)
 
 | Brain | Frontier | Promise |
 |---|---|---|
@@ -100,7 +98,7 @@ ordinary data structures from standard Python.
 The A* heuristic is Manhattan distance. The cheapest tile costs 1, so it never
 overestimates and A* stays optimal.
 
-### 4.3 Night (`night.py`)
+### 4.3 Night (`src/maze_runner/algorithms/uncertainty.py`)
 
 - **Certainty Factors:** Runners leave notes about doubtful corridors. Notes are
   merged with the CF rules (0.6 and 0.5 give 0.8). Thomas plans through corridors
@@ -112,7 +110,7 @@ overestimates and A* stays optimal.
   position. Each turn the filter predicts (Markov step) and updates (noisy touch
   of the four walls around him).
 
-### 4.4 Doors (`doors.py`)
+### 4.4 Doors (`src/maze_runner/algorithms/planning.py`)
 
 States are tiles and actions are the four directions. 80% goes as aimed, 10%
 slips left, 10% slips right. Rewards: +100 exit, −100 nest (stronger in mazes over 21 wide), −1 / −3 / −5 per step
@@ -120,13 +118,13 @@ by terrain. Value iteration repeats until the values stop changing, then each
 tile gets its best arrow. There is no discount factor: with one, a long walk to
 the exit can look worse than standing still for ever.
 
-### 4.5 Chase (`chase.py`)
+### 4.5 Chase (`src/maze_runner/algorithms/adversarial.py`)
 
 Thomas is MAX and the Griever is MIN. They take turns and look a fixed number of
 moves ahead. Alpha Beta must return the same move as Minimax while checking
 fewer positions.
 
-### 4.6 Scoring (`recorder.py`, `experiments.py`)
+### 4.6 Scoring (`src/maze_runner/recorder.py`, `src/maze_runner/experiments.py`)
 
 Recorded for each search run: tiles, moves, cost, time, memory, dead ends,
 backtracks, solved. Time and memory are measured without drawing, in separate
@@ -138,9 +136,9 @@ Each level works on its own before the next one starts.
 
 | Level | Deck dates | Work | Done when |
 |---|---|---|---|
-| 1 Core | 30 Nov to 6 Dec | `maze.py`, `search.py`, `recorder.py`, RUN and BUILD tabs | Mazes pass all rules, A* cost equals UCS cost |
-| 2 Night | 7 to 13 Dec | `night.py`, `doors.py`, NIGHT and DOORS tabs | Beliefs add up to 1, policy avoids nests |
-| 3 Chase | 14 to 18 Dec | `chase.py`, CHASE and RACE tabs, `experiments.py` | Alpha Beta agrees with Minimax, charts saved |
+| 1 Core | 30 Nov to 6 Dec | `src/maze_runner/algorithms/maze.py`, `src/maze_runner/algorithms/search.py`, `src/maze_runner/recorder.py`, RUN and BUILD tabs | Mazes pass all rules, A* cost equals UCS cost |
+| 2 Night | 7 to 13 Dec | `src/maze_runner/algorithms/uncertainty.py`, `src/maze_runner/algorithms/planning.py`, NIGHT and DOORS tabs | Beliefs add up to 1, policy avoids nests |
+| 3 Chase | 14 to 18 Dec | `src/maze_runner/algorithms/adversarial.py`, CHASE and RACE tabs, `src/maze_runner/experiments.py` | Alpha Beta agrees with Minimax, charts saved |
 | Escape | 19 to 21 Dec | IEEE report, README, viva practice | Submitted |
 
 ## 6. Tests that matter
