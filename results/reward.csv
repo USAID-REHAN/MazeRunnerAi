@@ -1,0 +1,5 @@
+size,reward,mazes,arrows,into_a_nest,mazes_with_nest_arrows,into_a_wall,standing_still
+21,final,100,20681,9,7,87,0
+31,final,100,47085,1,1,160,0
+31,flat -100,100,47085,96,45,64,0
+31,"flat -100, discount 0.99",100,47085,23,18,491,342

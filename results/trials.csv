@@ -1,31 +1,31 @@
-difficulty,brain,thinking,escaped_percent,caught,unfinished,both_escaped,cost,technique_cost
-Medium,Certainty Factors,technique,100.0,0,0,100,53.5,53.5
-Medium,Certainty Factors,simple rule,100.0,0,0,100,55.6,53.5
-Medium,Certainty Factors,neither,100.0,0,0,100,69.6,53.5
-Medium,Markov Chain,technique,97.0,3,0,97,39.6,39.6
-Medium,Markov Chain,simple rule,98.0,2,0,97,38.5,39.6
-Medium,Markov Chain,neither,89.0,11,0,89,32.1,37.7
-Medium,HMM,technique,100.0,0,0,100,65.1,65.1
-Medium,HMM,simple rule,14.0,0,86,14,117.7,45.3
-Medium,HMM,neither,21.0,0,79,21,303.3,45.7
-Medium,MDP,technique,100.0,0,0,100,46.3,46.3
-Medium,MDP,simple rule,100.0,0,0,100,47.5,46.3
-Medium,MDP,neither,85.0,15,0,85,45.3,43.9
-Medium,Alpha Beta,technique,84.0,2,14,84,36.7,36.7
-Medium,Alpha Beta,simple rule,83.0,5,12,82,36.2,36.0
-Medium,Alpha Beta,neither,72.0,28,0,72,33.8,33.7
-Hard,Certainty Factors,technique,100.0,0,0,100,84.1,84.1
-Hard,Certainty Factors,simple rule,100.0,0,0,100,85.0,84.1
-Hard,Certainty Factors,neither,100.0,0,0,100,100.8,84.1
-Hard,Markov Chain,technique,95.0,5,0,95,63.0,63.0
-Hard,Markov Chain,simple rule,94.0,6,0,94,62.7,62.7
-Hard,Markov Chain,neither,82.0,18,0,80,55.0,58.3
-Hard,HMM,technique,100.0,0,0,100,92.4,92.4
-Hard,HMM,simple rule,11.0,0,89,11,147.9,44.8
-Hard,HMM,neither,16.0,0,84,16,363.6,57.4
-Hard,MDP,technique,99.0,1,0,99,84.9,84.9
-Hard,MDP,simple rule,95.0,5,0,94,86.7,84.3
-Hard,MDP,neither,64.0,36,0,63,76.7,73.2
-Hard,Alpha Beta,technique,83.0,4,13,83,68.8,68.8
-Hard,Alpha Beta,simple rule,81.0,10,9,77,66.4,65.8
-Hard,Alpha Beta,neither,65.0,35,0,65,59.6,59.6
+difficulty,brain,thinking,escaped_percent,caught,unfinished,both_escaped,cost,technique_cost,only_technique,only_this,p_value
+Medium,Certainty Factors,technique,100.0,0,0,100,53.5,53.5,0,0,
+Medium,Certainty Factors,simple rule,100.0,0,0,100,55.6,53.5,0,0,1
+Medium,Certainty Factors,neither,100.0,0,0,100,69.6,53.5,0,0,1
+Medium,Markov Chain,technique,97.0,3,0,97,39.6,39.6,0,0,
+Medium,Markov Chain,simple rule,98.0,2,0,97,38.5,39.6,0,1,1
+Medium,Markov Chain,neither,89.0,11,0,89,32.1,37.7,8,0,0.0078
+Medium,HMM,technique,100.0,0,0,100,65.1,65.1,0,0,
+Medium,HMM,simple rule,14.0,0,86,14,117.7,45.3,86,0,2.6e-26
+Medium,HMM,neither,21.0,0,79,21,303.3,45.7,79,0,3.3e-24
+Medium,MDP,technique,100.0,0,0,100,46.3,46.3,0,0,
+Medium,MDP,simple rule,100.0,0,0,100,47.5,46.3,0,0,1
+Medium,MDP,neither,85.0,15,0,85,45.3,43.9,15,0,6.1e-05
+Medium,Alpha Beta,technique,84.0,2,14,84,36.7,36.7,0,0,
+Medium,Alpha Beta,simple rule,83.0,5,12,82,36.2,36.0,2,1,1
+Medium,Alpha Beta,neither,72.0,28,0,72,33.8,33.7,12,0,0.00049
+Hard,Certainty Factors,technique,100.0,0,0,100,84.1,84.1,0,0,
+Hard,Certainty Factors,simple rule,100.0,0,0,100,85.0,84.1,0,0,1
+Hard,Certainty Factors,neither,100.0,0,0,100,100.8,84.1,0,0,1
+Hard,Markov Chain,technique,95.0,5,0,95,63.0,63.0,0,0,
+Hard,Markov Chain,simple rule,94.0,6,0,94,62.7,62.7,1,0,1
+Hard,Markov Chain,neither,82.0,18,0,80,55.0,58.3,15,2,0.0023
+Hard,HMM,technique,100.0,0,0,100,92.4,92.4,0,0,
+Hard,HMM,simple rule,11.0,0,89,11,147.9,44.8,89,0,3.2e-27
+Hard,HMM,neither,16.0,0,84,16,363.6,57.4,84,0,1e-25
+Hard,MDP,technique,99.0,1,0,99,84.9,84.9,0,0,
+Hard,MDP,simple rule,95.0,5,0,94,86.7,84.3,5,1,0.22
+Hard,MDP,neither,64.0,36,0,63,76.7,73.2,36,1,5.5e-10
+Hard,Alpha Beta,technique,83.0,4,13,83,68.8,68.8,0,0,
+Hard,Alpha Beta,simple rule,81.0,10,9,77,66.4,65.8,6,4,0.75
+Hard,Alpha Beta,neither,65.0,35,0,65,59.6,59.6,18,0,7.6e-06

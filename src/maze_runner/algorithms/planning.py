@@ -34,18 +34,20 @@ def outcomes(maze, tile, direction):
     return result
 
 
-def action_value(maze, values, options):
+def action_value(maze, values, options, discount=1):
     """Average reward of one action: each reward times its chance, added up."""
-    return sum(chance * (values[t] - maze.cost(t)) for chance, t in options)
+    return sum(chance * (discount * values[t] - maze.cost(t)) for chance, t in options)
 
 
-def value_iteration(maze):
+def value_iteration(maze, penalty=None, discount=1):
     """Score every tile, sweep after sweep, until the scores settle.
 
     No discount is needed: the walk always ends, and every wasted step costs.
     Sweeping outwards from the exit spreads the good news in fewer sweeps.
+    The experiments pass a flat penalty or a discount to show what goes wrong.
     """
-    fixed = {maze.exit: EXIT_REWARD, **{nest: nest_reward(maze) for nest in maze.nests}}
+    nest_value = nest_reward(maze) if penalty is None else penalty
+    fixed = {maze.exit: EXIT_REWARD, **{nest: nest_value for nest in maze.nests}}
     values = {tile: fixed.get(tile, UNKNOWN) for tile in distances(maze, maze.exit)}
     moves = {tile: {d: outcomes(maze, tile, d) for d in DIRECTIONS}
              for tile in values if tile not in fixed}
@@ -55,7 +57,7 @@ def value_iteration(maze):
         biggest_change = 0
         policy = {}
         for tile, actions in moves.items():
-            scores = {d: action_value(maze, values, options) for d, options in actions.items()}
+            scores = {d: action_value(maze, values, options, discount) for d, options in actions.items()}
             policy[tile] = max(scores, key=scores.get)
             biggest_change = max(biggest_change, abs(scores[policy[tile]] - values[tile]))
             values[tile] = scores[policy[tile]]

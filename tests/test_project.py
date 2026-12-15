@@ -234,6 +234,19 @@ def test_nest_reward_is_the_decks_value_up_to_size_21():
     assert nest_reward(generate(31, 31, "Easy", 1)) == -300
 
 
+def test_a_careless_reward_makes_thomas_stand_still():
+    """The report's reward failure: with a discount, staying put for ever looks cheap."""
+    maze = generate(31, 31, "Hard", 18)
+
+    def standing_still(**reward):
+        _, policy, _ = finish(value_iteration(maze, **reward))
+        walls = [tile for tile, way in policy.items() if not maze.is_open(move(tile, way))]
+        return sum(not set(maze.neighbours(tile)) & set(maze.nests) for tile in walls)
+
+    assert standing_still(penalty=-100, discount=0.99) > 50
+    assert standing_still() == 0
+
+
 def test_mdp_ends_at_the_exit_or_a_nest():
     results = [(maze, finish(mdp(maze))) for maze in MAZES]
     for maze, result in results:
@@ -283,6 +296,12 @@ def test_both_chases_play_out_the_same():
 
 
 # --------------------------------------------------------------- Recorder
+
+def test_chance_of_luck_matches_coin_tosses():
+    assert experiments.chance_of_luck(0, 0) == experiments.chance_of_luck(3, 3) == 1
+    assert experiments.chance_of_luck(8, 0) == 2 / 2 ** 8
+    assert experiments.chance_of_luck(5, 1) == experiments.chance_of_luck(1, 5) == 2 * (1 + 6) / 2 ** 6
+
 
 def test_recorder_measures_everything():
     row = measure("DFS", dfs, MAZES[0])

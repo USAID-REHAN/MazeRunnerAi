@@ -130,6 +130,10 @@ Recorded for each search run: tiles, moves, cost, time, memory, dead ends,
 backtracks, solved. Time and memory are measured without drawing, in separate
 runs, because measuring memory slows the code down.
 
+The experiments also describe the mazes themselves, repeat the searches at five
+maze sizes, count what a careless MDP reward does, and work out whether each
+trial's lead over its rivals could be luck (McNemar's test).
+
 ## 5. Build order
 
 Each level works on its own before the next one starts.

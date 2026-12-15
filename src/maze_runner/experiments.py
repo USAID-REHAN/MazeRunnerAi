@@ -1,11 +1,12 @@
 ﻿"""Fair experiments: every brain gets the same seeded mazes.
 
-Run:  python -m maze_runner.experiments          (100 mazes, about two minutes)
+Run:  python -m maze_runner.experiments          (100 mazes, a few minutes)
       python -m maze_runner.experiments 20       (a quick look, saved apart in results/quick/)
 Tables and charts are saved in results/.
 """
 import random
 import sys
+from math import comb
 from pathlib import Path
 from statistics import mean, median
 
@@ -18,8 +19,9 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from maze_runner import recorder
 from maze_runner.algorithms.adversarial import Chase, alpha_beta, alpha_beta_chase, minimax, play
-from maze_runner.algorithms.maze import DIFFICULTY, DIRECTIONS, Step, distances, finish, generate, move
-from maze_runner.algorithms.planning import follow, mdp
+from maze_runner.algorithms.maze import (DIFFICULTY, DIRECTIONS, IVY, RUBBLE, Maze, Step, build, csp, distances,
+                                         finish, generate, move)
+from maze_runner.algorithms.planning import NEST_REWARD, follow, mdp, value_iteration
 from maze_runner.algorithms.search import astar, path_cost, ucs
 from maze_runner.algorithms.uncertainty import MAX_TURNS as LAST_TURN
 from maze_runner.algorithms.uncertainty import certainty_factors, hidden_markov_model, markov_chain
@@ -33,6 +35,30 @@ plt.rcParams.update({"font.size": 9.5, "axes.spines.top": False, "axes.spines.ri
 
 def average(rows, name, column):
     return mean(row[column] for row in rows if row["brain"] == name)
+
+
+def dataset_experiment(count):
+    """What do the generated mazes look like? Averages for each size and difficulty."""
+    summary = []
+    for size in (21, 31):
+        for level in DIFFICULTY:
+            rows = []
+            for seed in range(count):
+                maze = Maze(size, size, level, seed)
+                builds = sum(step.note.startswith("A few extra walls") for step in build(maze))
+                tiles = maze.open_tiles()
+                exits = [len(maze.neighbours(tile)) for tile in tiles]
+                rows.append({"open_tiles": len(tiles),
+                             "dead_ends": exits.count(1), "junctions": sum(n >= 3 for n in exits),
+                             "ivy_percent": 100 * mean(maze.cost(t) == IVY for t in tiles),
+                             "rubble_percent": 100 * mean(maze.cost(t) == RUBBLE for t in tiles),
+                             "route_moves": distances(maze, maze.start)[maze.exit],
+                             "csp_tries": finish(csp(maze))["checked"], "builds": builds})
+            summary.append({"size": size, "difficulty": level,
+                            **{column: round(mean(row[column] for row in rows), 1) for column in rows[0]},
+                            "most_builds": max(row["builds"] for row in rows)})
+    save(summary, "dataset.csv", fresh=True)
+    return summary
 
 
 def search_experiment(count):
@@ -120,6 +146,61 @@ def difficulty_experiment(count):
                         "astar_tiles": round(mean(astar_tiles), 1), "moves": round(mean(moves), 1),
                         "saved_percent": round(100 * (1 - sum(astar_tiles) / sum(ucs_tiles)), 1)})
     save(summary, "difficulty.csv", fresh=True)
+    return summary
+
+
+def size_experiment(count):
+    """How does the work grow with the size of the maze?"""
+    brains = BRAINS["RUN"]
+    summary = []
+    for size in (11, 21, 31, 41, 51):
+        mazes = [generate(size, size, "Medium", seed) for seed in range(count)]
+        tiles = {name: mean(finish(brain(maze))["checked"] for maze in mazes) for name, brain in brains.items()}
+        summary.append({"size": size, "open_tiles": round(mean(len(maze.open_tiles()) for maze in mazes), 1),
+                        **{name: round(value, 1) for name, value in tiles.items()},
+                        "saved_percent": round(100 * (1 - tiles["A*"] / tiles["UCS"]), 1)})
+    save(summary, "sizes.csv", fresh=True)
+
+    sizes = [row["size"] for row in summary]
+    figure, panel = plt.subplots(figsize=(4.6, 2.9))
+    for name, colour, style, drop in (("BFS", GREY, "--", 4), ("UCS", RED, "-", -5), ("DFS", GOLD, "-", 0),
+                                      ("A*", BLUE, "-", 0)):
+        values = [row[name] for row in summary]
+        panel.plot(sizes, values, color=colour, linestyle=style, linewidth=2, marker="o", markersize=5)
+        panel.annotate(f"{name} {values[-1]:,.0f}", (sizes[-1], values[-1]), xytext=(8, drop),
+                       textcoords="offset points", va="center")
+    panel.set_xticks(sizes)
+    panel.set_xlim(9, 61)
+    panel.set_ylim(bottom=0)
+    panel.set_xlabel("Width of the maze in tiles")
+    panel.set_title("Tiles checked", fontsize=11, loc="left")
+    panel.grid(axis="y", color="#e4e7e9", linewidth=0.8)
+    figure.tight_layout()
+    figure.savefig(recorder.RESULTS / "sizes.png", dpi=300)
+    return summary
+
+
+def reward_experiment(count):
+    """What goes wrong when the MDP is given a careless reward?"""
+    summary = []
+    for size, reward, penalty, discount in ((21, "final", None, 1), (31, "final", None, 1),
+                                            (31, "flat -100", NEST_REWARD, 1),
+                                            (31, "flat -100, discount 0.99", NEST_REWARD, 0.99)):
+        tiles, into_nest, nest_mazes, into_wall, stuck = 0, 0, 0, 0, 0
+        for seed in range(count):
+            maze = generate(size, size, "Hard", seed)
+            _, policy, _ = finish(value_iteration(maze, penalty, discount))
+            nests = sum(move(tile, way) in maze.nests for tile, way in policy.items())
+            walls = [tile for tile, way in policy.items() if not maze.is_open(move(tile, way))]
+            tiles, into_nest, nest_mazes = tiles + len(policy), into_nest + nests, nest_mazes + (nests > 0)
+            into_wall += len(walls)
+            # Beside a nest, leaning on a wall is clever: Thomas cannot slip into the nest.
+            # Anywhere else it means he has decided to stand still.
+            stuck += sum(not set(maze.neighbours(tile)) & set(maze.nests) for tile in walls)
+        summary.append({"size": size, "reward": reward, "mazes": count, "arrows": tiles,
+                        "into_a_nest": into_nest, "mazes_with_nest_arrows": nest_mazes,
+                        "into_a_wall": into_wall, "standing_still": stuck})
+    save(summary, "reward.csv", fresh=True)
     return summary
 
 
@@ -217,6 +298,15 @@ def average_cost(mazes, results, chosen):
     return round(mean(path_cost(mazes[i], results[i]["path"]) for i in chosen), 1) if chosen else ""
 
 
+def chance_of_luck(wins, losses):
+    """Exact McNemar test: could a fair coin split the mazes this unevenly?
+
+    Only mazes where one version escaped and the other did not tell us anything.
+    """
+    total = wins + losses
+    return min(1, 2 * sum(comb(total, k) for k in range(min(wins, losses) + 1)) / 2 ** total)
+
+
 def trials_experiment(count):
     """How often does Thomas escape with each technique, with a simple rule, and with neither?"""
     contenders = [("Certainty Factors", certainty_factors, simple_notes, ignore_notes),
@@ -234,6 +324,8 @@ def trials_experiment(count):
                 # A run that ends in a nest is short and cheap, so only compare costs
                 # over the mazes where this version and the technique both escaped.
                 both = [i for i in range(count) if results[i]["solved"] and runs["technique"][i]["solved"]]
+                wins = sum(r["solved"] for r in runs["technique"]) - len(both)     # only the technique escaped
+                losses = sum(r["solved"] for r in results) - len(both)             # only this version escaped
                 escaped = sum(r["solved"] for r in results)
                 lost = sum(r["note"].startswith(("Stand-off", "Still lost")) for r in results)
                 summary.append({"difficulty": level, "brain": name, "thinking": label,
@@ -241,7 +333,9 @@ def trials_experiment(count):
                                 "caught": count - escaped - lost, "unfinished": lost,
                                 "both_escaped": len(both),
                                 "cost": average_cost(mazes, results, both),
-                                "technique_cost": average_cost(mazes, runs["technique"], both)})
+                                "technique_cost": average_cost(mazes, runs["technique"], both),
+                                "only_technique": wins, "only_this": losses,
+                                "p_value": "" if label == "technique" else f"{chance_of_luck(wins, losses):.2g}"})
     save(summary, "trials.csv", fresh=True)
 
     names = ["Markov Chain", "HMM", "MDP", "Alpha Beta"]     # Certainty Factors always escapes
@@ -280,9 +374,12 @@ if __name__ == "__main__":
         sys.exit("Use at least 20 mazes. With fewer, some averages have nothing to work with.")
     if count < 100:                            # never replace the full results with a quick look
         recorder.RESULTS /= "quick"
+    show("DATASET", dataset_experiment(count))
     show("SEARCH: 31 x 31, Medium", search_experiment(count))
+    show("SIZES: Medium", size_experiment(count))
     show("PRUNING: 21 x 21, Medium", pruning_experiment(count))
     show("DIFFICULTY: 31 x 31", difficulty_experiment(count))
+    show("REWARD: Hard", reward_experiment(count))
     show("HMM: 21 x 21, Medium", localisation_experiment(count))
     show("TRIALS: 21 x 21", trials_experiment(count))
     print(f"\nTables and charts are in {recorder.RESULTS}")

@@ -55,7 +55,7 @@ python -m maze_runner.experiments
 python -m maze_runner.experiments 20
 ```
 
-The default run evaluates 100 seeded mazes. A 20-maze run writes to `results/quick/` and leaves the full results intact. Window runs are recorded in `results/runs.csv`.
+The default run evaluates 100 seeded mazes and takes a few minutes. A 20-maze run writes to `results/quick/` and leaves the full results intact. Window runs are recorded in `results/runs.csv`.
 
 ## Run checks
 
@@ -85,7 +85,9 @@ Escapes out of 100 mazes per setting (21 × 21):
 | MDP | 100 | 100 | 85 | 99 | 95 | 64 |
 | Alpha-beta | 84 | 83 | 72 | 83 | 81 | 65 |
 
-The HMM's memory of past observations was essential in this trial. For the other techniques, a sensible simple rule came close to the full method.
+The HMM's memory of past observations was essential in this trial. For the other techniques, a sensible simple rule came so close that 100 mazes cannot separate them (McNemar's test, `p_value` in `results/trials.csv`).
+
+The other files in `results/` describe the mazes themselves (`dataset.csv`), the searches as mazes grow (`sizes.csv`), and what a careless MDP reward does (`reward.csv`).
 
 ## Modeling notes
 
