@@ -1,46 +1,70 @@
-% Maze Runner AI: IEEE conference format report.
+% Maze Runner AI: semester project report in the IEEE conference template.
 % Compile with pdfLaTeX (Overleaf's default) or Tectonic. Run it twice for the references.
 \documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
 \usepackage[T1]{fontenc}
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage{xcolor}
 \usepackage{url}
 \graphicspath{{figures/}}
 
 % ------------------------------------------------------------------ FILL THESE IN
+% Each member writes, in their own words, what they really did. It must match the GitHub history.
 \newcommand{\todo}[1]{\textcolor{red}{[#1]}}
-\newcommand{\memberA}{\todo{Name 1, roll number}}
-\newcommand{\memberB}{\todo{Name 2, roll number}}
-\newcommand{\memberC}{\todo{Name 3, roll number}}
-\newcommand{\memberD}{\todo{Name 4, roll number}}
-% Say here, in your own words, what each of you checked, changed or wrote.
-\newcommand{\ownwork}{\todo{State what the group members checked, changed and wrote themselves}}
+\newcommand{\workA}{\todo{Area you own, and what you did, checked or changed}}
+\newcommand{\workB}{\todo{Area you own, and what you did, checked or changed}}
+\newcommand{\workC}{\todo{Area you own, and what you did, checked or changed}}
+\newcommand{\workD}{\todo{Area you own, and what you did, checked or changed}}
 % -------------------------------------------------------------------------------
 
 \begin{document}
 
-\title{Maze Runner AI: Comparing Twelve AI Techniques\\in One Generated Maze World}
+\title{Maze Runner AI: Comparing Twelve AI Techniques\\in One Generated Maze World%
+\thanks{Semester project report for Artificial Intelligence Lab (CS-344L), BSCS V, Section A, Fall 2026. Instructor:
+Maryam Wardah.}}
 
-\author{\IEEEauthorblockN{\memberA, \memberB,\\ \memberC, \memberD}
-\IEEEauthorblockA{BSCS V, Section A, AI Lab CS-344L, Fall 2026\\
-Air University, Islamabad, Pakistan}}
+\author{
+\IEEEauthorblockN{M. Usaid Ullah Rehan}
+\IEEEauthorblockA{\textit{Roll no. 241815}\\
+\textit{Air University}\\
+Islamabad, Pakistan}
+\and
+\IEEEauthorblockN{M. Bilal}
+\IEEEauthorblockA{\textit{Roll no. 241914}\\
+\textit{Air University}\\
+Islamabad, Pakistan}
+\and
+\IEEEauthorblockN{Abdul Raheem}
+\IEEEauthorblockA{\textit{Roll no. 241854}\\
+\textit{Air University}\\
+Islamabad, Pakistan}
+\and
+\IEEEauthorblockN{Wania Rahman}
+\IEEEauthorblockA{\textit{Roll no. 241830}\\
+\textit{Air University}\\
+Islamabad, Pakistan}
+}
 
 \maketitle
 
 \begin{abstract}
-AI techniques are often taught one at a time on small, separate examples, which makes them hard to compare. We
-present Maze Runner AI, a Python simulator that places twelve techniques in one shared world: a randomly generated
-maze with terrain costs, hunters and a guaranteed exit. The techniques cover uninformed and informed search,
-backtracking, constraint satisfaction, certainty factors, Markov chains, hidden Markov models, Markov decision
-processes, and adversarial search. All are written from scratch, animated step by step, and tested on the same seeded
-mazes. Over 100 mazes of $31 \times 31$ tiles, A* found routes as cheap as uniform cost search while checking 53\%
-fewer tiles. That saving was 73\% on easy mazes and 28\% on hard ones. Alpha beta pruning chose the same move as
-minimax in every test and checked 84\% fewer positions at depth 10. Each technique for doubt, risk or pursuit was also
-tested against a simple common-sense rule. The hidden Markov model was essential, with 100 escapes out of 100 against 14,
-but in the other trials the simple rule came close to the technique. We also report a reward design failure in which entering a nest scored
-better than walking to the exit, and discuss what it means for real route planners.
+AI techniques are often taught one at a time on small, separate examples, which makes them hard to compare. We present
+Maze Runner AI, a Python simulator that places twelve techniques in one shared world: a randomly generated maze with
+terrain costs, hunters and a guaranteed exit. The techniques cover uninformed and informed search, backtracking,
+constraint satisfaction, certainty factors, Markov chains, hidden Markov models, Markov decision processes and
+adversarial search. All are written from scratch, animated step by step and tested on the same seeded mazes. Over 100
+mazes, A* found routes as cheap as uniform cost search while checking 53\% fewer tiles. That saving was 73\% on easy
+mazes and 28\% on hard ones. Alpha beta pruning chose the same move as minimax in every test and checked 84\% fewer
+positions at depth 10. Each technique for doubt, risk or pursuit was also tested against a common-sense rule. The hidden
+Markov model was essential, with 100 escapes out of 100 against 14. For the others, the simple rule came so close that
+100 mazes could not separate them on escapes. We also report a reward design failure in which standing still, or entering
+a hunter's nest, scored better than walking to the exit, and discuss what it means for real route planners.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -48,81 +72,93 @@ search algorithms, A*, constraint satisfaction, hidden Markov model, Markov deci
 AI education
 \end{IEEEkeywords}
 
-\section{Introduction}
+\section{Introduction and Problem Statement}
 
 In the novel \emph{The Maze Runner}~\cite{dashner}, Thomas wakes in a clearing called the Glade, at the centre of a
 stone maze whose walls move every night. He remembers nothing and must find a way out. The story is a useful frame for
 an AI course: the world is simple to describe, yet escaping from it can need search, reasoning under doubt, planning
 under risk, or outwitting an opponent.
 
-In this project Thomas's brain is an AI algorithm. We built twelve brains and placed them in the same mazes. Keeping
-the world fixed while changing the reasoning lets us ask two questions about each technique: what does it do better
-than a simple alternative, and what does that cost?
+\subsection{Problem statement}
 
-The project makes three contributions:
+Textbook examples usually show each AI technique on its own small problem. A student may meet A* on a road map, a hidden
+Markov model on weather and minimax on a board game. It is then hard to say how the techniques differ, when one is worth
+its extra work, or whether a simpler rule would have done as well. The problem we address is therefore:
+\emph{how can very different AI techniques be shown, explained and compared fairly inside one world?}
+
+\subsection{Objectives}
+
+In this project Thomas's brain is an AI algorithm. Twelve brains are placed in the same mazes. The objectives were to:
 \begin{itemize}
-\item a maze generator whose output is checked against explicit fairness rules, so that every brain faces a solvable
-maze of known difficulty;
-\item twelve techniques written from scratch behind one common interface, with every decision animated; and
-\item a repeatable set of experiments in which every brain that guides Thomas is compared with another algorithm, or with
-both a common-sense rule and no precaution at all, on the same seeded mazes.
+\item generate a new maze for every run that is always solvable and of known difficulty;
+\item write twelve techniques from scratch behind one common interface;
+\item animate every decision, so that a viewer can follow the reasoning; and
+\item compare each technique that guides Thomas with at least one alternative on the same seeded mazes, and report both
+what it gains and what it costs.
 \end{itemize}
 
-\section{Background}
+\subsection{Contributions}
 
-\textbf{Search.} Breadth first search (BFS) finds a route with the fewest steps. Uniform cost search (UCS), closely
-related to Dijkstra's algorithm~\cite{dijkstra}, finds the cheapest route when steps have different costs.
-A*~\cite{hart} adds a heuristic estimate of the remaining cost, and still returns a cheapest route if that estimate
-never exceeds the true cost.
+The project offers three things: a maze generator whose output is checked against explicit fairness rules, a simulator
+in which twelve techniques can be watched and stepped through, and a repeatable set of experiments. The rest of this
+report covers related work, the generated dataset, the techniques, the program, the results, the ethical questions and
+the conclusions.
 
-\textbf{Uncertainty.} Certainty factors were introduced to combine uncertain evidence in rule based medical
-reasoning~\cite{shortliffe}. Markov chains describe systems whose next state depends only on the present one. Hidden
-Markov models (HMMs) add noisy observations of a state that cannot be seen directly~\cite{rabiner}.
+\section{Related Work}
 
-\textbf{Decisions and games.} A Markov decision process (MDP) describes choices with uncertain results, and value
-iteration finds the best action for every state~\cite{aima}. Minimax chooses a move against an opponent who plays
-perfectly. Alpha beta pruning returns the same value while skipping branches that cannot affect
-it~\cite{knuth}.
+\textbf{Teaching AI through one game.} The closest project to ours is the Berkeley set of Pac-Man
+assignments~\cite{denero}, where students write search, multi-agent search, probabilistic inference and reinforcement
+learning for the same game. We borrow the idea of one shared world. Our aim is different: all the techniques are
+finished and compared, and we add maze building, constraint satisfaction and certainty factors. A review of studies on
+algorithm visualisation found that how students use an animation matters more than what it shows~\cite{hundhausen}. This
+is why our program has a step button, a speed control and a race, and does not only play a film.
 
-\section{The Maze World}
+\textbf{Search on grids.} Uniform cost search is closely related to Dijkstra's algorithm~\cite{dijkstra}. A*~\cite{hart}
+adds an estimate of the remaining cost and still returns a cheapest route if that estimate never exceeds the true cost.
+Sturtevant published standard grid maps so that pathfinding results can be compared fairly~\cite{sturtevant}. We follow
+the same principle with fixed seeds, but generate our own mazes because we also need terrain, nests and a controlled
+difficulty.
 
-The maze is a grid. Each tile is a wall or has a cost: floor costs 1, ivy costs 3 and rubble costs 5. Thomas starts in
-the Glade, a $3 \times 3$ clearing in the centre. One exit lies on the outer wall. Red hunters called Grievers have
-nests in the maze. Walls and corridors alternate, so both sides of the grid are odd; requested sizes from 10 to 50 give
-grids from 11 to 51 tiles wide.
+\textbf{Generating levels.} Procedural content generation often creates a candidate level and then tests
+it~\cite{togelius}. We do the same: backtracking builds the walls, and a constraint solver places the exit and the
+nests or rejects the maze.
 
-\subsection{Building with backtracking}
+\textbf{Reasoning with doubt.} Certainty factors were introduced to combine uncertain evidence in rule based medical
+reasoning~\cite{shortliffe}. Hidden Markov models (HMMs) add noisy observations of a state that cannot be seen
+directly~\cite{rabiner}. Our HMM trial is a small version of Markov localisation, in which a robot keeps a probability
+for every place it could be~\cite{fox}.
 
-The generator starts at the Glade and repeatedly knocks through a random wall to a room it has not visited. When it is
-boxed in, it walks back along its own trail, a stack, until a new direction opens (Fig.~\ref{fig:carve}). This reaches
-every room. A share of the spare walls is then removed so that there is more than one way out, and ivy and rubble grow
-in patches.
+\textbf{Decisions and opponents.} Bellman described the Markov decision process (MDP)~\cite{bellman}. Russell and Norvig
+cover value iteration, minimax and the other techniques in one textbook~\cite{aima}. Knuth and Moore analysed alpha beta
+pruning and showed how strongly it depends on the order of the moves~\cite{knuth}. Our chase also resembles the game of
+cops and robbers, played in turns on a graph, where a single pursuer cannot always win~\cite{aigner}.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.52\columnwidth]{carve}
-\caption{Backtracking carves the maze. The gold line is the trail it can walk back along.}
-\label{fig:carve}
-\end{figure}
+\textbf{When goals go wrong.} Amodei et al. describe how a system can follow its reward and still not do what its
+designers wanted~\cite{amodei}. Leike et al. built small grid worlds to show such failures~\cite{leike}. Our own MDP
+failed in this way by accident, and Section~\ref{sec:reward} reports it.
 
-\subsection{Fairness as a constraint satisfaction problem}
+\section{Dataset}
 
-The exit and the nests are placed by solving a constraint satisfaction problem (CSP). The variables are the exit and
-each nest. The domain of the exit is every outer wall tile beside a corridor, and the domain of a nest is every open
-tile. The constraints are:
-\begin{enumerate}
-\item the route from the Glade to the exit fits the chosen difficulty;
-\item no nest is in or beside the Glade;
-\item nests and the exit keep at least four tiles apart; and
-\item no nest cuts off part of the maze.
-\end{enumerate}
-The solver assigns one variable at a time and backtracks when a constraint fails. If no assignment exists, the maze is
-rebuilt. The same seed always gives the same maze.
+The project does not use an external dataset. Its data are the mazes, which the program generates from a seed. This
+suits the problem better than a fixed file: the story needs a new maze every night, and an experiment needs many mazes
+whose difficulty is known. The same size, difficulty and seed always give the same maze, so anyone can rebuild the
+dataset exactly. No personal data are involved.
 
-Difficulty changes several things together, as Table~\ref{tab:difficulty} shows.
+\subsection{What a maze contains}
+
+A maze is a grid. Each tile is a wall or has a cost: floor costs 1, ivy costs 3 and rubble costs 5. Thomas starts in the
+Glade, a $3 \times 3$ clearing in the centre. One exit lies on the outer wall. Red hunters called Grievers have nests in
+the maze. Walls and corridors alternate, so both sides of the grid are odd; requested sizes from 10 to 50 give grids
+from 11 to 51 tiles wide.
+
+\subsection{Generation rules}
+
+Table~\ref{tab:difficulty} lists the settings for each difficulty. The generator carves corridors, removes a share of the
+spare walls so that there is more than one way out, grows ivy and rubble in patches, and then places the exit and the
+nests. Section~\ref{sec:build} explains the two techniques behind this.
 
 \begin{table}[t]
-\caption{Difficulty settings}
+\caption{Generation Settings}
 \label{tab:difficulty}
 \centering
 \begin{tabular}{lccc}
@@ -137,17 +173,105 @@ Route length / maze size & 0.5--1.2 & 0.8--1.8 & 1.2--3.0 \\
 \end{tabular}
 \end{table}
 
-\section{The Twelve Brains}
+\subsection{The mazes used in the experiments}
+
+The experiments use seeds 0 to 99 in each setting. Table~\ref{tab:dataset} describes the two sizes used most. From Easy
+to Hard, the mazes have fewer junctions and more dead ends, and the route to the exit becomes almost twice as long. The
+constraint solver needs about three times as many tries, but all 600 mazes in the table were accepted on the first
+build.
+
+\begin{table}[t]
+\caption{Dataset Averages (100 Mazes per Row)}
+\label{tab:dataset}
+\centering
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{clrrrrr}
+\toprule
+Size & Difficulty & Open & Dead & Junc- & Moves & CSP \\
+ & & tiles & ends & tions & to exit & tries \\
+\midrule
+21 & Easy & 222.0 & 8.2 & 58.1 & 17.8 & 2.6 \\
+ & Medium & 215.7 & 9.2 & 44.4 & 23.7 & 4.2 \\
+ & Hard & 210.8 & 10.0 & 34.0 & 34.6 & 8.3 \\
+31 & Easy & 501.4 & 16.1 & 132.3 & 28.0 & 2.2 \\
+ & Medium & 486.6 & 18.6 & 100.7 & 34.3 & 3.8 \\
+ & Hard & 474.9 & 20.7 & 75.9 & 50.2 & 7.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Recorded data}
+
+Every run in the window, and every run of the search experiment, is saved as one row of a CSV file. It holds the brain,
+seed, size, difficulty, tiles checked, moves, cost, dead ends, steps back, time, memory and whether Thomas escaped. The
+averages behind the result tables and charts in this
+report are also kept as CSV files in the project's \texttt{results} folder.
+
+\section{Methodology}
+
+Table~\ref{tab:brains} lists the twelve techniques, the question each one answers and the work it needs. This section
+explains how each one works in our maze.
+
+\begin{table*}[t]
+\caption{The Twelve Techniques ($n$: Open Tiles, $b$: Moves Available per Turn, $d$: Moves Looked Ahead)}
+\label{tab:brains}
+\centering
+\begin{tabular}{lllll}
+\toprule
+Trial & Technique & Question it answers & What it produces & Work needed \\
+\midrule
+Run & Breadth first search (BFS) & Which route has the fewest moves? & A shortest route & $O(n)$ \\
+ & Depth first search (DFS) & Is there any route? & A route & $O(n)$ \\
+ & Uniform cost search (UCS) & Which route is cheapest? & A cheapest route & $O(n \log n)$ \\
+ & A* search & Which is cheapest, with less searching? & A cheapest route & $O(n \log n)$, usually far less \\
+Build & Backtracking & Where do the corridors go? & A connected maze & $O(n)$ \\
+ & Constraint satisfaction (CSP) & Where can the exit and nests go? & A placement that obeys all rules & Exponential at worst \\
+Night & Certainty factors (CF) & Can I trust this note? & A belief from $-1$ to $+1$ & $O(1)$ per note \\
+ & Markov chain & Where will the Griever be? & A probability for every tile & $O(n^2)$ per move \\
+ & Hidden Markov model (HMM) & Where am I? & A probability for every tile & $O(n^2)$ per turn \\
+Doors & Markov decision process (MDP) & What should I do wherever I land? & An arrow for every tile & $O(n)$ per sweep \\
+Chase & Minimax & What if the Griever plays perfectly? & The best move found & $O(b^d)$ \\
+ & Alpha beta pruning & The same, with less work? & The same move & $O(b^{d/2})$ at best \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \subsection{Finding the exit: BFS, DFS, UCS and A*}
 
-All four searches keep a frontier of tiles to look at next and differ in which one they take. BFS takes the oldest,
-depth first search (DFS) the newest, and UCS the one with the lowest cost so far, $g(n)$. A* takes the lowest
+All four searches keep a frontier of tiles to look at next and differ in which one they take. BFS takes the oldest, DFS
+the newest, and UCS the one with the lowest cost so far, $g(n)$. A* takes the lowest
 \begin{equation}
 f(n) = g(n) + h(n), \quad h(n) = |x_n - x_e| + |y_n - y_e|,
 \end{equation}
 where $(x_e, y_e)$ is the exit. Every step costs at least 1 and moves one tile, so $h$ never overestimates and A* keeps
-the guarantee of UCS. Fig.~\ref{fig:search} shows all four on one maze.
+the guarantee of UCS. The two share one function, shown in Algorithm~\ref{alg:search}: UCS is the case $h = 0$.
+Fig.~\ref{fig:search} shows all four searches on one maze.
+
+\begin{algorithm}[t]
+\caption{Cheapest-first search (UCS and A*)}
+\label{alg:search}
+\begin{algorithmic}[1]
+\State $g(\mathit{start}) \gets 0$
+\State put \textit{start} in the frontier with priority $h(\mathit{start})$
+\While{the frontier is not empty}
+  \State take the tile $t$ with the lowest priority
+  \If{$t$ is already done} \textbf{continue} \EndIf
+  \State mark $t$ as done
+  \If{$t$ is the exit} \textbf{return} the route to $t$ \EndIf
+  \For{each open neighbour $u$ of $t$}
+    \State $c \gets g(t) + \mathrm{cost}(u) + \mathrm{extra}(u)$
+    \If{$u$ is new or $c < g(u)$}
+      \State $g(u) \gets c$
+      \State remember that $u$ was reached from $t$
+      \State add $u$ to the frontier with priority $c + h(u)$
+    \EndIf
+  \EndFor
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+The term $\mathrm{extra}(u)$ is zero in an ordinary search. The night trials use it to make a tile less attractive, so
+the same A* can also plan around doubt and danger.
 
 \begin{figure}[t]
 \centering
@@ -158,52 +282,103 @@ the guarantee of UCS. Fig.~\ref{fig:search} shows all four on one maze.
 \label{fig:search}
 \end{figure}
 
+\subsection{Building the maze: backtracking and CSP}
+\label{sec:build}
+
+\textbf{Backtracking.} The generator starts at the Glade and repeatedly knocks through a random wall to a room it has not
+visited. When it is boxed in, it walks back along its own trail, a stack, until a new direction opens
+(Fig.~\ref{fig:carve}). This reaches every room.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\columnwidth]{carve}
+\caption{Backtracking carves the maze. The gold line is the trail it can walk back along.}
+\label{fig:carve}
+\end{figure}
+
+\textbf{CSP.} The exit and the nests are placed by solving a constraint satisfaction problem. The variables are the exit
+and each nest. The domain of the exit is every outer wall tile beside a corridor, and the domain of a nest is every open
+tile. The constraints are:
+\begin{enumerate}
+\item the route from the Glade to the exit fits the chosen difficulty;
+\item no nest is in or beside the Glade;
+\item nests and the exit keep at least four tiles apart; and
+\item no nest cuts off part of the maze.
+\end{enumerate}
+The solver assigns one variable at a time and backtracks when a constraint fails. If no assignment exists, the maze is
+rebuilt.
+
 \subsection{Thinking with doubt: certainty factors, Markov chain, HMM}
 
-\textbf{Certainty factors (CF).} Up to six corridors may have shut overnight. We place three of them on the route Thomas
-would otherwise take, so that the notes matter, and three elsewhere. Two other Runners leave a note about each
-one, with a confidence between $-1$ (surely shut) and $+1$ (surely open). Two positive factors $a$ and $b$ combine as
+\textbf{Certainty factors.} Up to six corridors may have shut overnight. We place three of them on the route Thomas would
+otherwise take, so that the notes matter, and three elsewhere. Two other Runners leave a note about each one, with a
+confidence between $-1$ (surely shut) and $+1$ (surely open). Two positive factors $a$ and $b$ combine as
 \begin{equation}
 \mathrm{CF} = a + b\,(1 - a),
 \end{equation}
 so 0.6 and 0.5 give 0.8. Two negative factors mirror this rule, and factors of opposite sign combine as
-$(a+b)/(1-\min(|a|,|b|))$. Corridors that are believed shut become expensive, A* plans around them, and Thomas plans
-again whenever he walks into a closed one.
+$(a+b)/(1-\min(|a|,|b|))$. A corridor with belief CF gets an extra cost of $20(1-\mathrm{CF})$. A* plans around the
+expensive ones, and Thomas plans again whenever he walks into a closed one.
 
 \textbf{Markov chain.} A Griever is seen once. After that it stays put or moves to a neighbouring tile, all with equal
 chance, which gives a transition matrix $P$. If $\mathbf{b}_0$ is its known position, then
-$\mathbf{b}_{t+1} = \mathbf{b}_t P$ forecasts where it will be. Thomas adds the expected danger of each tile to the
-cost used by A*.
+\begin{equation}
+\mathbf{b}_{t+1} = \mathbf{b}_t P
+\end{equation}
+forecasts where it will be (Fig.~\ref{fig:trials}a). Thomas adds up the forecasts from the sighting to move 40,
+multiplies the total for each tile by 20 and uses it as that tile's extra cost in A*.
 
 \textbf{HMM.} Thomas wakes on an unknown tile. He knows the layout but not his position. Each turn he feels the four
-tiles around him, and each feel is wrong 10\% of the time. The filter predicts with $P$ and then weighs every tile by
-how well it explains the touch $\mathbf{o}_t$:
+tiles around him, and each feel is wrong 10\% of the time. The filter predicts with $P$ and then weighs every tile by how
+well it explains the touch $\mathbf{o}_t$:
 \begin{equation}
 b_t(s) \propto \Pr(\mathbf{o}_t \mid s) \sum_{s'} b_{t-1}(s')\, P(s', s).
+\label{eq:hmm}
 \end{equation}
-He then moves as if the most likely tile were the true one, apart from one random move in ten that stops him from getting
-stuck.
+Algorithm~\ref{alg:hmm} shows how he acts on this belief, which Fig.~\ref{fig:trials}b draws in yellow. One random move in
+ten stops him from getting stuck.
+
+\begin{algorithm}[t]
+\caption{Escaping in the dark with an HMM}
+\label{alg:hmm}
+\begin{algorithmic}[1]
+\State $b(s) \gets 1/n$ for every open tile $s$
+\For{each turn, up to 400}
+  \State feel the four neighbouring tiles to get $\mathbf{o}$
+  \State update $b$ with (\ref{eq:hmm}) and scale it to add up to 1
+  \State $\hat{s} \gets$ the tile with the highest $b(s)$
+  \State $a \gets$ the direction from $\hat{s}$ towards the exit
+  \State with chance 0.1, or if $\hat{s}$ is the exit, pick $a$ at random
+  \State move in direction $a$ unless a wall is there
+  \If{Thomas is at the exit} \textbf{return} escaped \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{Planning under risk: MDP}
 
-The floor is wet. A move goes as aimed with probability 0.8 and slips to either side with probability 0.1 each. Value
-iteration solves
+The floor is wet. A move goes as aimed with probability 0.8 and slips to either side with probability 0.1 each. A move
+into a wall leaves Thomas where he is. Value iteration solves
 \begin{equation}
 V(s) = \max_a \sum_{s'} \Pr(s' \mid s, a)\,\bigl[V(s') - c(s')\bigr],
 \end{equation}
-where $c(s')$ is the cost of the tile entered, the exit is worth $+100$ and a nest is worth $-100$. The result is an
-arrow for every tile (Fig.~\ref{fig:trials}c). Section~\ref{sec:reward} explains why there is no discount factor and why
-the nest penalty grows in mazes wider than 21 tiles.
+where $c(s')$ is the cost of the tile entered, the exit is worth $+100$ and a nest is worth $-100$. It sweeps over all
+tiles until no value changes by more than 0.01. The result is an arrow for every tile (Fig.~\ref{fig:trials}c), so Thomas
+knows what to do even after a slip. Section~\ref{sec:reward} explains why there is no discount factor and why the nest
+penalty grows in mazes wider than 21 tiles.
 
 \subsection{Outwitting a hunter: minimax and alpha beta}
 
-Thomas (MAX) and the Griever (MIN) take turns, one tile each. Both look six moves ahead. A position that is not final
-is scored as
+Thomas (MAX) and the Griever (MIN) take turns, one tile each. Both look six moves ahead. Being caught scores $-1000$ and
+escaping $+1000$, with a small bonus for escaping sooner or being caught later. Any other position at the depth limit is
+scored as
 \begin{equation}
 \min(d_G, 8) - 2\,d_E,
 \end{equation}
-where $d_G$ is the Griever's distance to Thomas and $d_E$ is Thomas's distance to the exit. Capping $d_G$ keeps
-reaching the exit more important than getting far away from the Griever. Alpha beta pruning uses the same score.
+where $d_G$ is the Griever's distance to Thomas and $d_E$ is Thomas's distance to the exit. Capping $d_G$ keeps reaching
+the exit more important than getting far away from the Griever. Alpha beta pruning uses the same score. It remembers the
+best result each side is already sure of and stops checking a line of play once the other side would never allow it.
+Fig.~\ref{fig:trials}d shows a finished chase.
 
 \begin{figure*}[t]
 \centering
@@ -220,46 +395,90 @@ turn 15, shown in yellow. (c) The policy as arrows, with one slippery walk in go
 
 \section{Implementation}
 
-The simulator is written in Python 3 with Pygame for the window, NumPy for matrix products and Matplotlib for charts.
-No pathfinding or AI library is used. Two design choices keep it small.
+\subsection{Structure}
 
-First, the grid stores the cost of each tile directly, with 0 for a wall, so one lookup answers both ``is it open?''
-and ``what does it cost?''.
-
-Second, every brain is a Python generator that yields one step at a time and returns a result. The window draws each
-step (Fig.~\ref{fig:window}), pausing means not asking for the next one, the four-way race lets each
-brain check one new tile per tick (walking back is free), and the experiments run the same functions with no drawing.
-
-In the trials with doubt, hidden facts such as the Griever's path or Thomas's true tile only move the world along. They
-are never used in a brain's decisions. An automated test suite checks the techniques, for example that A* and UCS costs
-agree, that probabilities sum to one, and that alpha beta and minimax choose the same move.
+The simulator is written in Python 3 with Pygame~\cite{pygame} for the window, NumPy~\cite{numpy} for matrix products,
+Matplotlib~\cite{matplotlib} for charts and pytest~\cite{pytest} for testing. No pathfinding or AI library is used.
+Fig.~\ref{fig:structure} shows how the parts fit together. The code is kept in one GitHub repository~\cite{repo}, whose
+README explains how to install and run it.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{window}
+\begin{tikzpicture}[font=\footnotesize, node distance=6mm and 4mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, text width=22mm},
+  link/.style={-{Stealth[length=2mm]}}]
+\node[box] (build) {\textbf{Builder}\\\texttt{maze.py}};
+\node[box, right=of build] (world) {\textbf{Maze}\\grid, exit, nests};
+\node[box, below=of world, text width=40mm] (brain) {\textbf{Brains}\\\texttt{search.py night.py}\\\texttt{doors.py chase.py}};
+\node[box, below=of brain, xshift=-18mm] (window) {\textbf{Window}\\\texttt{main.py art.py}};
+\node[box, below=of brain, xshift=9mm] (record) {\textbf{Recorder}\\\texttt{recorder.py}};
+\node[box, right=of record, text width=14mm] (files) {\textbf{Results}\\CSV, charts};
+\draw[link] (build) -- (world);
+\draw[link] (world) -- (brain);
+\draw[link] (brain) -- node[left, pos=0.45] {steps} (window);
+\draw[link] (brain) -- node[right, pos=0.45] {scores} (record);
+\draw[link] (record) -- (files);
+\end{tikzpicture}
+\caption{Parts of the program. Every brain takes a maze and gives back steps and a result.}
+\label{fig:structure}
+\end{figure}
+
+Two design choices keep the program small. First, the grid stores the cost of each tile directly, with 0 for a wall, so
+one lookup answers both ``is it open?'' and ``what does it cost?''. Second, every brain is a Python generator that yields
+one step at a time and returns a result. The window draws each step, pausing means not asking for the next one, the
+four-way race lets each brain check one new tile per tick (walking back is free), and the experiments run the same
+functions with no drawing.
+
+\subsection{The window}
+
+Fig.~\ref{fig:window} shows the program. Six tabs hold the five trials and the race. The user can choose the brain, size
+and difficulty, build a new maze, and start, pause, step or reset the run. A slider sets the speed, and the panel shows
+tiles checked, moves, cost and time. Step mode pauses after every decision, which makes it possible to explain one
+choice at a time.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{window}
 \caption{The application window during an A* search.}
 \label{fig:window}
-\end{figure}
+\end{figure*}
+
+\subsection{Keeping the trials fair}
+
+In the trials with doubt, hidden facts such as the Griever's path or Thomas's true tile only move the world along. They
+are never used in a brain's decisions. Time and memory are measured in separate runs, because tracing memory slows the
+code, and the best of three times is kept.
+
+\subsection{Testing}
+
+An automated suite of 46 tests checks the maze rules, the techniques, the recorder and the window. For example, it
+checks that the same seed gives the same maze, that A* and UCS costs agree, that probabilities add up to one, that the
+MDP walks around a gap where a slip would be fatal, and that alpha beta and minimax choose the same move. To test the
+tests, the program was damaged on purpose in ten ways, such as letting the HMM see Thomas's true tile or making alpha
+beta never prune. The suite caught all ten.
 
 \section{Experiments and Results}
 
-Every comparison in this section uses 100 mazes with seeds 0 to 99, shared by all the brains in that comparison. Search runs use
-$31 \times 31$ mazes and all other trials use $21 \times 21$ mazes.
+Every comparison uses 100 mazes with seeds 0 to 99, shared by all the brains in that comparison. The search comparisons
+use $31 \times 31$ mazes unless a size is given, and the trials in Sections~\ref{sec:pruning} and~\ref{sec:trials} use
+$21 \times 21$ mazes.
 
 \subsection{Search}
 
 \begin{table}[t]
-\caption{Search averages over 100 Medium mazes ($31 \times 31$)}
+\caption{Search Averages over 100 Medium Mazes ($31 \times 31$)}
 \label{tab:search}
 \centering
-\begin{tabular}{lrrrrr}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrr}
 \toprule
-Brain & Tiles & Moves & Cost & Memory & Solved \\
+Brain & Tiles & Moves & Cost & Dead & Memory & Solved \\
+ & checked & & & ends & (KB) & \\
 \midrule
-BFS & 381.6 & 34.3 & 51.6 & 23.6 KB & 100\% \\
-DFS & 267.2 & 142.6 & 211.5 & 17.6 KB & 100\% \\
-UCS & 361.9 & 36.0 & 47.5 & 65.8 KB & 100\% \\
-A* & 170.2 & 36.0 & 47.5 & 27.7 KB & 100\% \\
+BFS & 381.6 & 34.3 & 51.6 & 47.7 & 23.6 & 100\% \\
+DFS & 267.2 & 142.6 & 211.5 & 18.1 & 17.6 & 100\% \\
+UCS & 361.9 & 36.0 & 47.5 & 43.7 & 65.8 & 100\% \\
+A* & 170.2 & 36.0 & 47.5 & 15.2 & 27.7 & 100\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -277,13 +496,13 @@ least memory and checked fewer tiles than BFS, but its routes cost more than fou
 run times. A* was the fastest in each of our runs, but the times changed by more than a factor of two between runs on
 the same laptop, so we do not draw finer conclusions from them.
 
-A*'s advantage depends on the maze (Table~\ref{tab:level}). It falls from 73\% fewer tiles on Easy to 28\% on Hard. A
-likely reason is that hard mazes have longer, more winding routes, so the straight grid distance says less about the
-real one. Our difficulty levels also change terrain and the number of loops, so this experiment cannot separate those
-causes.
+\textbf{Effect of difficulty.} A*'s advantage depends on the maze (Table~\ref{tab:level}). It falls from 73\% fewer tiles
+on Easy to 28\% on Hard. A likely reason is that hard mazes have longer, more winding routes, so the straight grid
+distance says less about the real one. Our difficulty levels also change terrain and the number of loops, so this
+experiment cannot separate those causes.
 
 \begin{table}[t]
-\caption{Tiles checked by difficulty ($31 \times 31$, 100 mazes each)}
+\caption{Tiles Checked by Difficulty ($31 \times 31$, 100 Mazes Each)}
 \label{tab:level}
 \centering
 \begin{tabular}{lrrrr}
@@ -297,12 +516,42 @@ Hard & 390.4 & 279.3 & 28.4\% & 52.4 \\
 \end{tabular}
 \end{table}
 
-\subsection{Pruning}
+\textbf{Effect of size.} Fig.~\ref{fig:sizes} repeats the comparison on Medium mazes from 11 to 51 tiles wide, which have
+from 59 to 1,344 open tiles on average. The work of every search grows with the maze. A* stays ahead at every size and
+saves between 50\% and 58\% of the tiles that UCS checks. In these tests, size therefore matters much less to its
+advantage than difficulty does.
 
-We compared minimax and alpha beta on 100 random positions at five depths (Fig.~\ref{fig:pruning}). They chose the same
-move with the same score in all 500 comparisons. The saving grows with depth: 10\% at depth 2, 55\% at depth 6 and 84\%
-at depth 10, where the averages are 7,932 and 1,239 positions. Our version tries moves in a fixed order. Pruning works
-best when strong moves are tried first~\cite{knuth}, so ordering the moves should save more.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{sizes}
+\caption{Tiles checked as Medium mazes grow, averaged over 100 mazes per size. Labels give the values at width 51.}
+\label{fig:sizes}
+\end{figure}
+
+\subsection{Pruning}
+\label{sec:pruning}
+
+We compared minimax and alpha beta on 100 random positions at five depths (Table~\ref{tab:pruning} and
+Fig.~\ref{fig:pruning}). They chose the same move with the same score in all 500 comparisons. The saving grows with
+depth, from 10\% at depth 2 to 84\% at depth 10. Our version tries moves in a fixed order. Pruning works best when strong
+moves are tried first~\cite{knuth}, so ordering the moves should save more.
+
+\begin{table}[t]
+\caption{Positions Checked per Decision (100 Positions per Depth)}
+\label{tab:pruning}
+\centering
+\begin{tabular}{crrrc}
+\toprule
+Depth & Minimax & Alpha beta & Saved & Same move \\
+\midrule
+2 & 7.9 & 7.2 & 9.8\% & 100 of 100 \\
+4 & 43.9 & 29.5 & 33.0\% & 100 of 100 \\
+6 & 239.6 & 107.1 & 55.3\% & 100 of 100 \\
+8 & 1,354.6 & 366.6 & 72.9\% & 100 of 100 \\
+10 & 7,932.4 & 1,238.7 & 84.4\% & 100 of 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[t]
 \centering
@@ -312,10 +561,11 @@ best when strong moves are tried first~\cite{knuth}, so ordering the moves shoul
 \end{figure}
 
 \subsection{Does each technique help Thomas?}
+\label{sec:trials}
 
 For the remaining trials we compared each technique with two rivals in the same mazes. The first, \emph{neither}, takes
-no precaution: Thomas ignores the notes, the Griever, or the slips and the nests, and goes the cheapest or shortest way; in
-the HMM trial he wanders at random. Beating this rival shows only that the danger is real. The second is a
+no precaution: Thomas ignores the notes, the Griever, or the slips and the nests, and goes the cheapest or shortest way;
+in the HMM trial he wanders at random. Beating this rival shows only that the danger is real. The second is a
 \emph{simple rule} that a sensible person might use:
 \begin{itemize}
 \item CF: avoid every doubtful corridor equally, whatever its notes say;
@@ -324,26 +574,42 @@ the HMM trial he wanders at random. Beating this rival shows only that the dange
 \item MDP: take the shortest way around the nests, ignoring slips; and
 \item alpha beta: take the shortest way, but never step onto or next to the Griever.
 \end{itemize}
-In both chase rivals the Griever still hunts with alpha beta. Table~\ref{tab:trials} and Fig.~\ref{fig:trialchart} give
-the results.
+In both chase rivals the Griever still hunts with alpha beta.
 
-\begin{table}[t]
-\caption{Escapes out of 100 mazes ($21 \times 21$): technique (T), simple rule (S) and neither (N)}
+Table~\ref{tab:trials} and Fig.~\ref{fig:trialchart} give the results. Because all versions face the same mazes, we used
+the exact form of McNemar's test~\cite{mcnemar}. It looks only at mazes where one version escaped and the other did not,
+and gives the chance $p$ of a split at least this uneven if the two were equally good. We call a difference clear when
+$p < 0.05$. Costs are compared only over mazes where both versions escaped, because a run that ends in a nest is short
+and looks cheap.
+
+\begin{table*}[t]
+\caption{The Trials on 100 Mazes ($21 \times 21$): Technique (T), Simple Rule (S) and Neither (N)}
 \label{tab:trials}
 \centering
-\begin{tabular}{lcccccc}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrrrrrrrrrr}
 \toprule
- & \multicolumn{3}{c}{Medium} & \multicolumn{3}{c}{Hard} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Technique & T & S & N & T & S & N \\
+ & & \multicolumn{3}{c}{Escaped} & \multicolumn{3}{c}{Caught} & \multicolumn{2}{c}{$p$, T against} &
+\multicolumn{2}{c}{Cost, T and S escaped} & \multicolumn{2}{c}{Cost, T and N escaped} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}
+Difficulty & Trial & T & S & N & T & S & N & S & N & T & S & T & N \\
 \midrule
-Markov chain & 97 & 98 & 89 & 95 & 94 & 82 \\
-HMM & 100 & 14 & 21 & 100 & 11 & 16 \\
-MDP & 100 & 100 & 85 & 99 & 95 & 64 \\
-Alpha beta & 84 & 83 & 72 & 83 & 81 & 65 \\
+Medium & Certainty factors & 100 & 100 & 100 & 0 & 0 & 0 & 1.00 & 1.00 & 53.5 & 55.6 & 53.5 & 69.6 \\
+ & Markov chain & 97 & 98 & 89 & 3 & 2 & 11 & 1.00 & 0.008 & 39.6 & 38.5 & 37.7 & 32.1 \\
+ & HMM & 100 & 14 & 21 & 0 & 0 & 0 & $<$0.001 & $<$0.001 & 45.3 & 117.7 & 45.7 & 303.3 \\
+ & MDP & 100 & 100 & 85 & 0 & 0 & 15 & 1.00 & $<$0.001 & 46.3 & 47.5 & 43.9 & 45.3 \\
+ & Alpha beta & 84 & 83 & 72 & 2 & 5 & 28 & 1.00 & $<$0.001 & 36.0 & 36.2 & 33.7 & 33.8 \\
+\midrule
+Hard & Certainty factors & 100 & 100 & 100 & 0 & 0 & 0 & 1.00 & 1.00 & 84.1 & 85.0 & 84.1 & 100.8 \\
+ & Markov chain & 95 & 94 & 82 & 5 & 6 & 18 & 1.00 & 0.002 & 62.7 & 62.7 & 58.3 & 55.0 \\
+ & HMM & 100 & 11 & 16 & 0 & 0 & 0 & $<$0.001 & $<$0.001 & 44.8 & 147.9 & 57.4 & 363.6 \\
+ & MDP & 99 & 95 & 64 & 1 & 5 & 36 & 0.22 & $<$0.001 & 84.3 & 86.7 & 73.2 & 76.7 \\
+ & Alpha beta & 83 & 81 & 65 & 4 & 10 & 35 & 0.75 & $<$0.001 & 65.8 & 66.4 & 59.6 & 59.6 \\
 \bottomrule
+\multicolumn{14}{l}{\rule{0pt}{2.6ex}\footnotesize Runs that neither escaped nor were caught ended unfinished: lost after
+400 turns (HMM) or a stand-off after 200 turns (alpha beta).}
 \end{tabular}
-\end{table}
+\end{table*}
 
 \begin{figure}[t]
 \centering
@@ -352,141 +618,232 @@ Alpha beta & 84 & 83 & 72 & 83 & 81 & 65 \\
 \label{fig:trialchart}
 \end{figure}
 
-Every technique in the table beat taking no precaution, at both difficulties. Only the HMM clearly beat the simple rule on
-escapes. To compare costs fairly we used only mazes where both versions escaped, because a run that ends in a nest is short
-and looks cheap.
+Every technique in Fig.~\ref{fig:trialchart} clearly beat taking no precaution, at both difficulties. Only the HMM clearly
+beat the simple rule on escapes.
 
-\textbf{Certainty factors} cannot be judged by escapes: the scene always leaves one way out and Thomas keeps
-re-planning, so he always escapes. The technique makes the trip cheaper: the average cost was 53.5 on Medium mazes, against 69.6 when
-the doubt was ignored. Most of that saving comes from caution, because avoiding every doubtful corridor already brings the
-cost down to 55.6. Reading the notes saves a further 4\% on Medium mazes and 1\% on Hard ones.
+\textbf{Certainty factors} cannot be judged by escapes: the scene always leaves one way out and Thomas keeps re-planning,
+so he always escapes. The technique makes the trip cheaper: the average cost was 53.5 on Medium mazes, against 69.6 when
+the doubt was ignored. Most of that saving comes from caution, because avoiding every doubtful corridor already brings
+the cost down to 55.6. Reading the notes saves a further 4\% on Medium mazes and 1\% on Hard ones.
 
-\textbf{The Markov chain} buys safety with distance. On Medium mazes, the safer routes cost 37.7 instead of 32.1. The fixed
-six-move rule did equally well, so the forecast is not shown to add anything in mazes of this size.
+\textbf{The Markov chain} buys safety with distance. On Medium mazes, the safer routes cost 37.7 instead of 32.1. The
+fixed six-move rule did equally well, so the forecast is not shown to add anything in mazes of this size.
 
 \textbf{The HMM} gained the most. With the same map and the same touch but no memory, Thomas escaped only 14 Medium and 11
-Hard mazes, so the gain comes from combining evidence over time. That is even fewer than wandering at random: the same touch
-always leads to the same guess, so he paces over the same ground. A lost Medium run visited 21 different tiles on average,
-against 50 for the random walk. The HMM does not need to be exactly right. At turn 10 its best guess was the true tile in 30\% of runs, and
-within two moves of it in 49\%. The median error fell from 24 moves at turn 1 to 3 at turn 10. Later turns are harder to
-interpret, because the runs that localise quickly have already ended.
+Hard mazes, so the gain comes from combining evidence over time. That is even fewer than wandering at random: the same
+touch always leads to the same guess, so he paces over the same ground. A lost Medium run visited 21 different tiles on
+average, against 50 for the random walk.
+
+Table~\ref{tab:hmm} shows how the belief improves. The HMM does not need to be exactly right. At turn 10 its best guess
+was the true tile in 30\% of runs, and within two moves of it in 49\%, yet Thomas escaped every time. Later turns are
+harder to interpret, because the runs that localise quickly have already ended.
+
+\begin{table}[t]
+\caption{How Well the HMM Knows Where Thomas Is (Medium)}
+\label{tab:hmm}
+\centering
+\begin{tabular}{crrrr}
+\toprule
+Turn & Still & Exact & Within & Median error \\
+ & running & tile & 2 moves & (moves) \\
+\midrule
+1 & 100 & 5.0\% & 5.0\% & 24.0 \\
+5 & 100 & 21.0\% & 29.0\% & 11.5 \\
+10 & 100 & 30.0\% & 49.0\% & 3.0 \\
+20 & 91 & 38.5\% & 61.5\% & 2.0 \\
+30 & 81 & 40.7\% & 71.6\% & 1.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{The MDP} owes most of its lead over \emph{neither} to knowing where the nests are: simply walking around them also
-escaped 100 Medium mazes. Planning for slips shows on Hard mazes, where the MDP lost 1 run and the rule lost 5, and it was
-slightly cheaper (84.3 against 86.7) because it also weighs terrain.
+escaped 100 Medium mazes. On Hard mazes the MDP lost 1 run and the rule lost 5. That points towards a benefit from
+planning for slips, but 100 mazes are too few to be sure ($p = 0.22$). The MDP was also slightly cheaper (84.3 against
+86.7) because it weighs terrain.
 
-\textbf{Alpha beta} cut captures on Medium mazes from 28 to 2. Looking one move ahead already cut them to 5, and on Hard
-mazes the figures were 35, 4 and 10. Deeper search therefore more than halved the remaining captures but added only one or
-two escapes, because 14 Medium chases ended in a stand-off after 200 turns.
-Thomas and the Griever are equally fast and equally far-sighted, so each can deny the other.
+\textbf{Alpha beta} cut captures on Medium mazes from 28 to 2, and on Hard mazes from 35 to 4. Looking one move ahead
+already cut them to 5 and 10. Deeper search therefore more than halved the remaining captures but added only one or two
+escapes, because 14 Medium and 13 Hard chases ended in a stand-off after 200 turns. Thomas and the Griever are equally
+fast and equally far-sighted, so each can deny the other.
 
-\section{When the Reward Is Wrong}
+\subsection{When the reward is wrong}
 \label{sec:reward}
 
-The most instructive result was a failure. Our first MDP used a discount factor of 0.99 and a flat nest penalty of
-$-100$, which looked reasonable and worked on small mazes. On a $31 \times 31$ Hard maze the program never finished. The
-arrows on 56 of 471 tiles pointed into walls: with discounting, paying 1 per turn for ever is worth $-1/(1-0.99) = -100$,
-which was better than a long walk to the exit. Thomas had correctly decided to stand still.
+The most instructive result was a failure. Our first MDP used a discount factor of 0.99 and a flat nest penalty of $-100$,
+which looked reasonable and worked on small mazes. On a $31 \times 31$ Hard maze the program never finished, because on
+56 of 471 tiles Thomas's best action was to push against a wall. With discounting, paying 1 per turn for ever is worth
+$-1/(1-0.99) = -100$, which was better than a long walk to the exit. Thomas had correctly decided to stand still.
 
 Removing the discount fixed that but left a second problem. In large mazes the walk itself can cost more than 100, so
-entering a nest looked like a bargain. With the flat penalty, 22 of 50 Hard $31 \times 31$ mazes had at least one tile
-whose best action was to walk into a nest. We now make the penalty stronger by 20 for every tile of size above 21, and
-no such arrow appeared in the same 50 mazes.
+entering a nest looked like a bargain. We now make the penalty stronger by 20 for every tile of size above 21.
+Table~\ref{tab:reward} counts the bad arrows for each version.
 
-The algorithm was right both times. It maximised exactly what we had written, and what we had written was not what we
-meant. This is a small case of reward misspecification, a recognised problem in AI safety~\cite{amodei}. The fix is also
-not complete. On $21 \times 21$ Hard mazes, where the penalty is still $-100$, 7 of 100 mazes contain at least one such
-tile, 9 tiles out of 20,681 in all. Thomas never stepped on one in our trials, and his only capture there was a slip.
+\begin{table}[t]
+\caption{Bad Arrows under Three Rewards (100 Hard Mazes Each)}
+\label{tab:reward}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{clrrr}
+\toprule
+Size & Reward & All & Arrows into & Arrows that \\
+ & & arrows & a nest (mazes) & stand still \\
+\midrule
+31 & Flat $-100$, discount 0.99 & 47,085 & 23 (18) & 342 \\
+31 & Flat $-100$ & 47,085 & 96 (45) & 0 \\
+31 & Final & 47,085 & 1 (1) & 0 \\
+21 & Final & 20,681 & 9 (7) & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{Ethics and Social Impact}
+An arrow into a wall is not always a mistake. The final policies contain 247 of them, and every one is beside a nest.
+There Thomas leans on the wall on purpose, because aiming down the corridor would risk a slip into the nest. The last
+column of the table therefore counts only wall arrows that are not beside a nest.
 
-\textbf{Global context.} The same methods guide delivery robots, rescue drones and navigation apps, where an error has
-real consequences. Our project shows three ways this can go wrong. A planner may optimise the wrong goal, as in
+The algorithm was right every time. It maximised exactly what we had written, and what we had written was not what we
+meant. This is a small case of reward misspecification~\cite{amodei,leike}. The fix is also not complete. On
+$21 \times 21$ Hard mazes, where the penalty is still $-100$, 7 of 100 mazes contain at least one arrow into a nest, and
+one $31 \times 31$ maze still does. Thomas never stepped on such a tile in our trials, and his only capture there was a
+slip.
+
+\subsection{Limitations}
+\begin{itemize}
+\item The trials ran on $21 \times 21$ mazes only, and 100 mazes give limited precision. A difference of a few escapes
+should not be over-read.
+\item The simple rules were chosen by hand, and each trial has only one. The doubtful corridors in the CF trial were
+placed to matter. When we scattered them at random, the saving over ignoring the doubt fell from 23\% to 8\% on Medium
+mazes.
+\item All mazes come from one generator. Other kinds of maze, or real maps, could give different results.
+\item The HMM filter is not told which way Thomas tried to step. Using that information should locate him faster.
+\item The chase has one Griever, a fixed depth and hand-chosen score weights.
+\item An early prototype suggested that alpha beta saves 95\% at depth 10. The final program measures 84\%, and that is
+the figure we report.
+\end{itemize}
+
+\section{Ethical Considerations}
+
+\subsection{Global context}
+
+The same methods guide delivery robots, rescue drones and navigation apps, where an error has real consequences.
+
+\textbf{Safety.} Our project shows three ways this can go wrong. A planner may optimise the wrong goal, as in
 Section~\ref{sec:reward}. It may be confidently wrong: the HMM acts on its best guess even when that guess is unlikely.
 And it may trade safety for cost in a way that nobody chose openly, since the weight we gave to danger in the Markov
 trial was our own decision. Such weights should be visible and open to challenge, and a person should be able to stop the
 system. UNESCO's recommendation on AI ethics likewise lists human oversight among its principles~\cite{unesco}.
 
-\textbf{Pakistani context.} The federal cabinet approved a National AI Policy in July 2025 that aims to widen access to
+\textbf{Privacy.} Our program stores only maze settings and scores, and no personal data. A real system would be
+different. A program that works out where someone is from a series of small clues, as our HMM does, could also track a
+person who never agreed to it. Location data should be collected only when needed and deleted afterwards.
+
+\textbf{Bias.} A comparison can be unfair without anyone intending it. Our first experiments compared each technique only
+with doing nothing, which made every technique look better than it is. Adding a simple rule changed our conclusions. All
+brains now face the same seeded mazes, hidden facts stay hidden from them, and we report failures as well as successes.
+
+\textbf{Misuse.} The chase trial is, put plainly, a program that hunts. The same search could help to pursue a person
+instead of a game character. We keep it inside a game, and we think that using such methods on people needs a lawful
+purpose and human control.
+
+\subsection{Pakistani context}
+
+\textbf{Access.} The federal cabinet approved a National AI Policy in July 2025 that aims to widen access to
 AI~\cite{dawn}. Access depends on tools that work with the equipment people have. Our simulator is free, runs offline
-after installation, and needs no GPU, so it can be used in an ordinary computer lab. A route planner used in Pakistan
-would raise further questions that our maze ignores. Maps may be out of date or cover some areas poorly, and floods can
-close roads overnight, much like the corridors in our certainty factor trial. A system that is sure of an old map could
-send a rescue team the wrong way, and the people in the worst mapped areas would carry most of that risk.
+after installation and needs no GPU, so it can be used in an ordinary computer lab.
 
-\textbf{Fairness, honesty and privacy.} All brains face the same seeded mazes, hidden facts stay hidden from them, and we
-report failures as well as successes. The program stores only maze settings and scores, and no personal data.
+\textbf{Safety and bias in maps.} Floods can close roads overnight, much like the corridors in our certainty factor trial.
+On 25 August 2025, Dawn reported that Google Maps showed light traffic on most main roads in Karachi at about noon, while
+blockages were reported across the city, many of them where rain had flooded the roads~\cite{karachi}. One snapshot does
+not prove that the app is unreliable, but it shows why a map should not be trusted blindly. A system that is too sure of
+its map could send a rescue team the wrong way, and people in poorly mapped places would carry most of that risk.
 
-\section{Limitations and Future Work}
+\textbf{Privacy and misuse.} Movement data collected for a useful purpose, such as bus routes or flood warnings, could
+later be used to watch people. We believe that public projects of this kind should say what they collect, why, and for how
+long they keep it.
 
-\begin{itemize}
-\item The trials ran on $21 \times 21$ mazes only, and 100 mazes give limited precision. Small differences between
-percentages should not be over-read.
-\item The simple rules were chosen by hand, and each trial has only one. The doubtful corridors in the CF trial were placed
-to matter. When we scattered them at random, the saving over ignoring the doubt fell from 23\% to 8\% on Medium mazes.
-\item The CSP places the exit and the nests. Walls and terrain come from backtracking and random growth, and are then
-checked against the rules.
-\item The HMM filter is not told which way Thomas tried to step. Using that information should locate him faster.
-\item The chase has one Griever, a fixed depth and hand-chosen score weights.
-\item Alpha beta has no move ordering. An early prototype suggested a 95\% saving at depth 10; the final program
-measures 84\%, and that is the figure we report.
-\end{itemize}
-
-Future work could add move ordering, vary one difficulty setting at a time, and let Grievers learn from past chases.
-
-\section{Conclusion}
+\section{Conclusion and Future Work}
 
 Placing twelve techniques in one world made their differences easy to see. Informed search found equally good routes with
-less work, although its advantage shrank on harder mazes. Pruning gave the same decisions for far less effort. Remembering
-evidence with an HMM rescued Thomas where nothing simpler did, while for the other dangers a sensible rule came close to the
-full technique. A technique should therefore be judged against a good simple rule, not against doing nothing. The other
-lesson came from a mistake: an optimal plan is only as good as the goal it is given.
+less work. Its advantage shrank on harder mazes but not on larger ones. Pruning gave the same decisions for far less
+effort. Remembering evidence with an HMM rescued Thomas where nothing simpler did, while for the other dangers a sensible
+rule came close to the full technique. A technique should therefore be judged against a good simple rule, not against
+doing nothing. The other lesson came from a mistake: an optimal plan is only as good as the goal it is given.
+
+Future work could order the moves in alpha beta so that it prunes more, change one difficulty setting at a time to find
+out what makes a maze hard for A*, run more mazes to settle the close comparisons, and tell the HMM which way Thomas
+tried to step. Grievers that learn from past chases, and mazes based on real street maps, would bring the trials closer
+to real problems.
 
 \section*{Acknowledgment and AI Use Declaration}
 
-An AI assistant, Claude by Anthropic, was used to write the program code, run the experiments and draft this report.
-\ownwork. The theme is a fan tribute to \emph{The Maze Runner} by James Dashner and its film adaptations, and the project
-has no connection with their owners.
+An AI assistant, Claude by Anthropic, was used to write the program code, run the experiments and draft this report. The
+section on member contributions, after the references, states what each member did. The theme is a fan tribute to
+\emph{The Maze Runner} by James Dashner and its film adaptations, and the project has no connection with their owners.
 
-\begin{thebibliography}{10}
-
-\bibitem{dashner}
-J.~Dashner, \emph{The Maze Runner}. New York, NY, USA: Delacorte Press, 2009.
-
-\bibitem{dijkstra}
-E.~W. Dijkstra, ``A note on two problems in connexion with graphs,'' \emph{Numerische Mathematik}, vol.~1, no.~1,
-pp.~269--271, 1959.
-
-\bibitem{hart}
-P.~E. Hart, N.~J. Nilsson, and B.~Raphael, ``A formal basis for the heuristic determination of minimum cost paths,''
-\emph{IEEE Trans. Syst. Sci. Cybern.}, vol.~4, no.~2, pp.~100--107, 1968.
-
-\bibitem{shortliffe}
-E.~H. Shortliffe and B.~G. Buchanan, ``A model of inexact reasoning in medicine,'' \emph{Math. Biosci.}, vol.~23,
-no.~3--4, pp.~351--379, 1975.
-
-\bibitem{rabiner}
-L.~R. Rabiner, ``A tutorial on hidden Markov models and selected applications in speech recognition,'' \emph{Proc. IEEE},
-vol.~77, no.~2, pp.~257--286, 1989.
-
-\bibitem{aima}
-S.~Russell and P.~Norvig, \emph{Artificial Intelligence: A Modern Approach}, 4th~ed. Hoboken, NJ, USA: Pearson, 2020.
-
-\bibitem{knuth}
-D.~E. Knuth and R.~W. Moore, ``An analysis of alpha-beta pruning,'' \emph{Artif. Intell.}, vol.~6, no.~4, pp.~293--326,
-1975.
-
-\bibitem{amodei}
-D.~Amodei, C.~Olah, J.~Steinhardt, P.~Christiano, J.~Schulman, and D.~Man\'e, ``Concrete problems in AI safety,''
-arXiv:1606.06565, 2016.
-
-\bibitem{unesco}
-UNESCO, \emph{Recommendation on the Ethics of Artificial Intelligence}. Paris, France: UNESCO, Nov. 2021.
-
-\bibitem{dawn}
-``Federal cabinet approves National AI Policy 2025,'' \emph{Dawn}, Jul.~30, 2025. [Online]. Available:
+\begin{thebibliography}{99}
+\bibitem{dashner} J. Dashner, \emph{The Maze Runner}. New York, NY, USA: Delacorte Press, 2009.
+\bibitem{denero} J. DeNero and D. Klein, ``Teaching introductory artificial intelligence with Pac-Man,'' in \emph{Proc.
+AAAI Conf. Artif. Intell.}, vol. 24, no. 3, 2010, pp. 1885--1889.
+\bibitem{hundhausen} C. D. Hundhausen, S. A. Douglas, and J. T. Stasko, ``A meta-study of algorithm visualization
+effectiveness,'' \emph{J. Vis. Lang. Comput.}, vol. 13, no. 3, pp. 259--290, 2002.
+\bibitem{dijkstra} E. W. Dijkstra, ``A note on two problems in connexion with graphs,'' \emph{Numerische Mathematik},
+vol. 1, no. 1, pp. 269--271, 1959.
+\bibitem{hart} P. E. Hart, N. J. Nilsson, and B. Raphael, ``A formal basis for the heuristic determination of minimum
+cost paths,'' \emph{IEEE Trans. Syst. Sci. Cybern.}, vol. 4, no. 2, pp. 100--107, 1968.
+\bibitem{sturtevant} N. R. Sturtevant, ``Benchmarks for grid-based pathfinding,'' \emph{IEEE Trans. Comput. Intell. AI
+Games}, vol. 4, no. 2, pp. 144--148, Jun. 2012.
+\bibitem{togelius} J. Togelius, G. N. Yannakakis, K. O. Stanley, and C. Browne, ``Search-based procedural content
+generation: A taxonomy and survey,'' \emph{IEEE Trans. Comput. Intell. AI Games}, vol. 3, no. 3, pp. 172--186, Sep. 2011.
+\bibitem{shortliffe} E. H. Shortliffe and B. G. Buchanan, ``A model of inexact reasoning in medicine,'' \emph{Math.
+Biosci.}, vol. 23, no. 3--4, pp. 351--379, 1975.
+\bibitem{rabiner} L. R. Rabiner, ``A tutorial on hidden Markov models and selected applications in speech recognition,''
+\emph{Proc. IEEE}, vol. 77, no. 2, pp. 257--286, 1989.
+\bibitem{fox} D. Fox, W. Burgard, and S. Thrun, ``Markov localization for mobile robots in dynamic environments,''
+\emph{J. Artif. Intell. Res.}, vol. 11, pp. 391--427, 1999.
+\bibitem{bellman} R. Bellman, ``A Markovian decision process,'' \emph{J. Math. Mech.}, vol. 6, pp. 679--684, 1957.
+\bibitem{aima} S. Russell and P. Norvig, \emph{Artificial Intelligence: A Modern Approach}, 4th ed. Hoboken, NJ, USA:
+Pearson, 2020.
+\bibitem{knuth} D. E. Knuth and R. W. Moore, ``An analysis of alpha-beta pruning,'' \emph{Artif. Intell.}, vol. 6, no. 4,
+pp. 293--326, 1975.
+\bibitem{aigner} M. Aigner and M. Fromme, ``A game of cops and robbers,'' \emph{Discrete Appl. Math.}, vol. 8, no. 1,
+pp. 1--12, 1984.
+\bibitem{amodei} D. Amodei, C. Olah, J. Steinhardt, P. Christiano, J. Schulman, and D. Man\'e, ``Concrete problems in AI
+safety,'' arXiv:1606.06565, 2016.
+\bibitem{leike} J. Leike et al., ``AI safety gridworlds,'' arXiv:1711.09883, 2017.
+\bibitem{pygame} Pygame Community, ``Pygame,'' version 2.6.1. [Online]. Available: \url{https://www.pygame.org}
+\bibitem{numpy} C. R. Harris et al., ``Array programming with NumPy,'' \emph{Nature}, vol. 585, pp. 357--362, 2020.
+\bibitem{matplotlib} J. D. Hunter, ``Matplotlib: A 2D graphics environment,'' \emph{Comput. Sci. Eng.}, vol. 9, no. 3,
+pp. 90--95, 2007.
+\bibitem{pytest} pytest developers, ``pytest,'' version 9.2.0. [Online]. Available: \url{https://docs.pytest.org}
+\bibitem{repo} ``MazeRunnerAi,'' project source code. [Online]. Available:
+\url{https://github.com/USAID-REHAN/MazeRunnerAi}
+\bibitem{mcnemar} Q. McNemar, ``Note on the sampling error of the difference between correlated proportions or
+percentages,'' \emph{Psychometrika}, vol. 12, no. 2, pp. 153--157, 1947.
+\bibitem{unesco} UNESCO, \emph{Recommendation on the Ethics of Artificial Intelligence}. Paris, France: UNESCO, Nov. 2021.
+\bibitem{dawn} ``Federal cabinet approves National AI Policy 2025,'' \emph{Dawn}, Jul. 30, 2025. [Online]. Available:
 \url{https://www.dawn.com/news/1927634}
-
+\bibitem{karachi} I. Ali, ``Karachi residents face traffic jams due to repair work on tattered roads in flood
+aftermath,'' \emph{Dawn}, Aug. 25, 2025. [Online]. Available: \url{https://www.dawn.com/news/1937093}
 \end{thebibliography}
+
+\section*{Member Contributions}
+
+The project plan divides the work into four areas: the maze generator and CSP; the searches, race and experiments; the
+night and doors trials; and the chase and the window. Every member is expected to understand all four.
+
+\begin{table}[h]
+\caption{What Each Member Did}
+\label{tab:members}
+\centering
+\begin{tabular}{@{}p{0.36\columnwidth}p{0.56\columnwidth}@{}}
+\toprule
+Member & Contribution \\
+\midrule
+M. Usaid Ullah Rehan\newline 241815 & \workA \\[2pt]
+M. Bilal\newline 241914 & \workB \\[2pt]
+Abdul Raheem\newline 241854 & \workC \\[2pt]
+Wania Rahman\newline 241830 & \workD \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{document}
